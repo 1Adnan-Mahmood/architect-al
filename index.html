@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Architect Al · Aluminium charge calculator</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="description" content="Architect Al by Adnan Mahmood: choose target elements and ranges, list your scrap, ingots, master alloys and additions, and get the kg of each to charge for your aluminium melt.">
+<meta name="description" content="Architect Al by Adnan Mahmood: grams of base metal and master alloys to weigh out for a 1000 g aluminium melt, or any casting weight, with charging order, melt correction and the working shown.">
 <meta name="theme-color" content="#204e63">
 <meta name="author" content="Adnan Mahmood">
-<meta name="claude:search" content="Architect Al, crafted by Adnan Mahmood, is an aluminium melt charge calculator in three steps: pick the elements you want to control on an interactive periodic table and set their ranges, list the scrap, ingots, master alloys and additions you have by their industry names (A356, ADC12, 5083, AlSi50, AlTi5B1, UBC, Si 553) with quantities, and it works out how many kg of each to charge. It shows the predicted final melt composition against your ranges with aluminium as balance.">
+<meta name="claude:search" content="Architect Al, crafted by Adnan Mahmood, is an aluminium alloy charge calculator for compositional control in melting and casting. You set the base aluminium and its purity, the final composition (typed like Al-4Cu-0.5Mg, from a standard alloy, or on an interactive periodic table), and the master alloys to add or let it suggest them; it returns the grams of base metal and each master alloy for a 1000 g melt or any casting weight, with the working shown and a printable sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -64,36 +64,132 @@ header p{max-width:70ch;margin:10px 0 0;color:var(--b100)}
  <div class="wrap">
   <h1 class="brand"><span>Architect</span><span class="el" aria-label="Al, atomic number 13"><i>13</i>Al</span></h1>
   <div class="sub">Aluminium charge calculator</div>
-  <p>Choose the elements and ranges you want in the final melt, list the materials you have, and the calculator tells you how many kg of each to charge.</p>
+  <p>Grams of base metal and master alloys to weigh out for a 1000 g aluminium melt, or any casting weight.</p>
  </div>
 </header>
 
 <style>
-.pt{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));gap:3px;min-width:640px;margin:12px 0 6px}
-.pt button{aspect-ratio:1;min-height:0;padding:0;border-radius:4px;font-size:15px;font-weight:600;display:grid;place-items:center;border:1px solid var(--g200);background:#fff;color:var(--g900)}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(52px,1fr));gap:3px;min-width:990px;margin:12px 0 6px}
+.pt .gn{text-align:center;font-size:13px;font-weight:700;color:var(--b700);padding:2px 0}
+.pt .gname{font-size:12px;font-weight:600;color:var(--g600);text-align:center;line-height:1.2;padding:2px 2px 6px;border-bottom:2px solid var(--b200);margin:0 2px 4px;align-self:end}
+.pt .gap{height:8px}
+.pt .lnlab{align-self:center;justify-self:end;font-size:13px;font-weight:600;color:var(--g600);padding-right:8px}
+.ptcat{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--g600);margin:8px 0 4px}
+.ptcat i{display:inline-block;width:16px;height:5px;border-radius:2px;vertical-align:3px;margin-right:6px}
+.pt button{aspect-ratio:1/1.1;min-height:0;padding:6px 2px 3px;border-radius:5px;font-size:15px;font-weight:600;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;line-height:1.05;box-shadow:inset 0 4px 0 var(--c,transparent);border:1px solid var(--g200);background:#fff}
 .pt button.off,.pt button.off:hover{color:var(--g400);background:var(--g50);cursor:default;font-weight:400;border-color:var(--g100)}
-.pt button.can{border-color:var(--b200);color:var(--b700);background:var(--b50)}.pt button.can:hover{background:var(--b100);border-color:var(--b400)}
-.pt button.on{background:var(--b500);border-color:var(--b500);color:#fff}.pt button.on:hover{background:var(--b600)}.pt button.on:active{background:var(--b700)}
+.pt button.can{border-color:var(--b200);color:var(--b700);background:var(--b50)}
+.pt button.can:hover{background:var(--b100);border-color:var(--b400)}
+.pt button.on{background:var(--b500);border-color:var(--b500);color:#fff}
+.pt button.on:hover{background:var(--b600);border-color:var(--b600)}.pt button.on:active{background:var(--b700)}
+.pt button.imp{border:1px dashed var(--am500);color:var(--am700);background:#fff}.pt button.imp:hover{background:var(--am100)}
+.pt button b{font-size:18px;font-weight:700}
+.pt button .z{justify-self:start;padding-left:4px;font-size:12px;font-weight:600;opacity:.85}
+.pt button .ms{font-size:11px;font-weight:500;opacity:.85}
+.pt button.off b{font-weight:500}
 .pt button.al,.pt button.al:hover{background:var(--g600);color:#fff;border-color:var(--g600);cursor:default}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--g500)}
 .key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--g300)}
-.rng input{width:96px}
-.rng td.role{font-size:13px;color:var(--g500)}
-.rng td.role.cau{color:var(--am700)}
-.rng tr.cau input{border-color:var(--am500);background:var(--am100)}
+.tg input{width:92px}
+.tg td.role{font-size:13px;color:var(--g500)}
+.tg td.role.cau{color:var(--am700)}
+.tg tr.cau input{border-color:var(--am500);background:var(--am100)}
+.feed{font-size:14px;margin:6px 0 0;padding:8px 12px;border-radius:6px;border:1px solid}
+.feed.ok{background:var(--gn100);border-color:var(--gn500);color:var(--gn700)}
+.feed.err{background:var(--rd100);border-color:var(--rd500);color:var(--rd700)}
+.feed.cau{background:var(--am100);border-color:var(--am500);color:var(--am700)}
+.tg tr.need input[data-k=t]{border-color:var(--am500);background:var(--am100)}
+.imp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.imp span{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--b50);border:1px solid var(--b200);color:var(--b800)}
+.or{font-size:13px;font-weight:700;color:var(--g500);margin:18px 0 0}
+[hidden]{display:none!important}
 </style>
-<section class="sec">
+<style>
+.asm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px;margin:10px 0 0;padding:0;list-style:none}
+.asm li{position:relative;padding-left:22px;font-size:15px}
+.asm li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--b500)}
+</style>
+<style>
+#flow{padding:10px 0;margin-bottom:2px}
+#flow .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--b200);border-radius:999px;padding:6px;width:calc(100% - 32px);box-shadow:0 6px 18px -12px rgba(17,41,53,.35)}
+#flow button{display:flex;align-items:center;gap:8px;border-radius:999px;border:1px solid transparent;background:none;min-height:40px;padding:4px 14px 4px 6px;font-size:14px;font-weight:600;color:var(--g700)}
+#flow button:hover{background:var(--b50);border-color:var(--b200)}
+#flow i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-size:13px;font-weight:700;background:var(--b100);color:var(--b800)}
+#flow .ok i{background:var(--gn100);color:var(--gn700);box-shadow:inset 0 0 0 1px var(--gn500)}
+#flow .cau i{background:var(--am100);color:var(--am700);box-shadow:inset 0 0 0 1px var(--am500)}
+#flow small{font-weight:500;font-size:13px;color:var(--g500)}
+#flow .cau small{color:var(--am700)}
+@media(min-width:900px){#flow{position:sticky;top:0;z-index:5}html{scroll-padding-top:84px}}
+@media(max-width:600px){#flow .wrap{border-radius:14px;width:calc(100% - 16px)}#flow small{display:none}}
+.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--b700);margin-bottom:6px}
+.sn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--b500);color:#fff;font-size:14px}
+.stc:empty{display:none}
+.stc{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid}
+.stc.ok{color:var(--gn700);background:var(--gn100);border-color:var(--gn500)}
+.stc.cau{color:var(--am700);background:var(--am100);border-color:var(--am500)}
+/* entry fields stand out from text */
+input:not([type=checkbox]):not([type=radio]),select{background:var(--b50);border-color:var(--b300)}
+input:not([type=checkbox]):not([type=radio]):hover,select:hover{border-color:var(--b500)}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus{background:#fff;border-color:var(--b500);box-shadow:0 0 0 3px var(--b100)}
+input:disabled,select:disabled{background:var(--g100);border-color:var(--g200);color:var(--g500)}
+input::placeholder{color:var(--g500)}
+input.need,.need>input{border-color:var(--am500)!important;background:var(--am100)!important}
+.hint{display:block;font-size:13px;color:var(--am700);font-weight:600;margin-top:4px}
+.fieldkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--g600);margin-top:8px}
+.fieldkey i{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+</style>
+<nav id="flow" aria-label="Progress"><div class="wrap" id="flowin"></div></nav>
+
+<section class="sec" id="assume">
  <div class="wrap">
-  <div class="step">Step 1</div>
-  <h2>What should the final melt contain?</h2>
-  <p class="note">Tap elements on the table to control them, then set the range for each. Leave min blank for "up to max". Aluminium is always the balance.</p>
+  <h2 style="font-size:20px">Assumptions</h2>
+  <ul class="asm">
+   <li>Every gram charged ends up in the casting: no dross loss, 100% recovery. For furnace losses, use practical correction in step 4.</li>
+   <li>Materials use typical commercial analyses, including the Fe and Si in the base metal. Certificate values can replace them.</li>
+   <li>Pick-up from the crucible or tools and dissolved hydrogen are not included.</li>
+  </ul>
+  <div class="fieldkey"><span><i style="background:var(--b50);border:1px solid var(--b300)"></i>Box you can fill in</span><span><i style="background:var(--am100);border:1px solid var(--am500)"></i>Needs your input</span><span><i style="background:var(--gn100);border:1px solid var(--gn500)"></i>Step complete</span></div>
+ </div>
+</section>
+
+<section class="sec" id="s1">
+ <div class="wrap">
+  <div class="step"><span class="sn">1</span>Step 1<span class="stc" id="st1"></span></div>
+  <h2>Base metal</h2>
+  <p class="note">Makes up the balance after the master alloys. Its purity sets the Fe and Si carried into the melt.</p>
   <div class="row">
-   <label><span id="alab">Start from a standard alloy (optional)</span><select id="alloy" style="min-width:240px"></select></label>
-   <label>Melt weight wanted, kg<input id="W" type="number" min="1" step="10" style="width:140px"></label>
+   <label>Base metal<select id="bm" disabled><option>Aluminium (Al)</option></select></label>
+   <label>Purity<select id="pur"><option value="99.99">99.99% (4N, high purity)</option><option value="99.9">99.9% (3N)</option><option value="99.85">99.85% (P0610)</option><option value="99.7">99.7% (P1020, commercial)</option><option value="99.5">99.5% (P1535)</option><option value="custom">Other purity…</option></select></label>
+   <label id="purcl" hidden>Purity, %<input id="purc" type="number" min="90" max="100" step="0.001" style="width:130px"></label>
   </div>
+  <div class="row" style="margin-top:4px"><label>Base metal in stock (optional)<span style="display:flex;gap:6px;align-items:center"><input id="bq" type="number" min="0" step="any" placeholder="enough" style="width:150px"><span class="u" style="font-weight:600;color:var(--g700)">g</span></span></label></div>
+  <div class="imp" id="imp"></div>
+  <details style="margin-top:12px"><summary style="font-weight:600;font-size:14px">Certificate Fe and Si (optional)</summary>
+   <p class="note" style="max-width:75ch">The impurity (100 − purity) is mostly Fe and Si. Left blank, Fe is taken as 50% and Si as 40% of it. Enter certificate values for low-Fe alloys such as A356 (Fe ≤ 0.20%).</p>
+   <div class="row"><label>Fe in base metal, %<input id="bfe" type="number" min="0" step="0.001" style="width:150px"></label><label>Si in base metal, %<input id="bsi" type="number" min="0" step="0.001" style="width:150px"></label></div>
+  </details>
+ </div>
+</section>
+
+<section class="sec" id="s2">
+ <div class="wrap">
+  <div class="step"><span class="sn">2</span>Step 2<span class="stc" id="st2"></span></div>
+  <h2>Target composition</h2>
+  <p class="note">Aluminium is the balance.</p>
+  <div class="row">
+   <label style="flex:1 1 260px">Type the alloy, e.g. Al-4Cu-0.5Mg-1Zn or AlSi7Mg0.3<input id="quick" placeholder="Al-7Si-0.3Mg" autocomplete="off" spellcheck="false"></label>
+   <button class="go" id="read">Fill table</button>
+  </div>
+  <div id="qfeed"></div>
+  <p class="or">Or pick a standard alloy</p>
+  <div class="row" style="margin-top:6px"><label><span id="alab">Standard alloy</span><select id="alloy" style="min-width:260px"></select></label></div>
+  <p class="or">Or select elements</p>
   <div class="scroll"><div class="pt" id="pt"></div></div>
-  <div class="key"><span><i style="background:var(--g600);border-color:var(--g600)"></i>Aluminium, the base</span><span><i style="background:var(--b50);border-color:var(--b200)"></i>Can be controlled</span><span><i style="background:var(--b500);border-color:var(--b500)"></i>Selected</span></div>
-  <div class="scroll" style="margin-top:16px"><table class="rng"><thead><tr><th>Element</th><th>Min %</th><th>Max %</th><th>Role in aluminium</th><th></th></tr></thead><tbody id="rngb"></tbody></table></div>
+  <div class="ptcat" id="ptcat" aria-label="Element categories"></div>
+  <div class="key"><span><i style="background:var(--g600);border-color:var(--g600)"></i>Base</span><span><i style="background:var(--b50);border-color:var(--b200)"></i>Can be added</span><span><i style="background:#fff;border:1px dashed var(--am500)"></i>Impurity, max limit only</span><span><i style="background:var(--b500);border-color:var(--b500)"></i>Selected</span></div>
+  <p class="note">Each tile shows atomic number, symbol and standard atomic mass (u); the strip on top marks the category. Elements in colour are used in aluminium alloys as additions or impurity limits; rare earths are in the bottom row. Hydrogen is removed by degassing and is not part of the charge.</p>
+  <div class="scroll" style="margin-top:16px"><table class="tg"><thead><tr><th>Element</th><th>Target, wt%</th><th>Min, wt%</th><th>Max, wt%</th><th>Role in aluminium</th><th></th></tr></thead><tbody id="tgb"></tbody></table></div>
+  <p class="note">Target for an exact value, min and max for a range, max alone for an upper limit.</p>
   <p class="note" id="noel"></p>
  </div>
 </section>
@@ -102,28 +198,44 @@ header p{max-width:70ch;margin:10px 0 0;color:var(--b100)}
 .mt td{padding:8px}
 .mt input.q{width:120px;text-align:right}
 .tag{font-size:13px;color:var(--g500)}
+.why{font-size:13px;color:var(--b700);margin-top:2px}
+.brings{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.brings span{font-size:13px;padding:1px 8px;border-radius:999px;background:var(--b50);border:1px solid var(--b200);color:var(--b800)}
 details.an summary{cursor:pointer;font-size:13px;color:var(--b700);font-weight:600;padding:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chips label{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--g500)}
 .chips input{width:72px;min-height:36px;padding:4px 6px}
 .ck{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
 .ck input{width:20px;min-height:20px}
+.empty{padding:16px;text-align:center;color:var(--g500);font-size:14px;border:1px dashed var(--b200);border-radius:8px}
+.src{border:1px solid var(--b200);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff}
+.src.miss{border-color:var(--am500);background:var(--am100)}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.sh b{font-size:18px}.sh span.n{font-size:14px;color:var(--g600)}
+.sh .ask{font-size:14px;color:var(--am700);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.op{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--b200);border-radius:8px;background:#fff;cursor:pointer;min-height:44px;max-width:330px}
+.op:hover{border-color:var(--b400)}
+.op:has(input:checked){border-color:var(--b500);background:var(--b50);box-shadow:inset 0 0 0 1px var(--b500)}
+.op input{width:18px;min-height:18px;margin-top:3px;accent-color:var(--b500);flex:none}
+.op b{font-size:15px}.op em{font-style:normal;font-size:13px;font-weight:700;color:var(--b700);margin-left:4px}
+.op small{display:block;font-size:13px;color:var(--g600);line-height:1.4}
+button.mini{min-height:40px;padding:4px 12px;font-size:14px;margin:6px 6px 0 0}
 </style>
-<section class="sec">
+<section class="sec" id="s3">
  <div class="wrap">
-  <div class="step">Step 2</div>
-  <h2>What materials do you have?</h2>
-  <p class="note">Add each material by its usual name: alloy ingots and returns by designation (A356, ADC12, LM6…), scrap by trade name, master alloys as AlSi50, AlTi5B1 and so on. Enter how many kg you have; leave it blank if you can use as much as needed. Tick "use all" to force that whole quantity into the melt.</p>
-  <div class="row">
-   <label>Material<select id="lib" style="max-width:100%;min-width:260px"></select></label>
-   <button class="go" id="add">Add</button>
-  </div>
-  <div class="scroll"><table class="mt"><thead><tr><th>Material</th><th class="num">Available, kg</th><th>Use all</th><th></th></tr></thead><tbody id="matb"></tbody></table></div>
-  <p class="note">Each material uses its nominal analysis, taken from typical published values. Open "Analysis" only if you want to enter a certificate or spectro value. Confirm the first heats on a spectrometer.</p>
-  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;color:var(--b700)">Advanced: melt loss and element recovery</summary>
-   <div class="row"><label>Metal yield after dross, %<input id="Y" type="number" min="50" max="100" step="0.5" style="width:120px"></label></div>
-   <p class="note">Recovery is how much of an element ends up in the melt. Elements already in ingot and scrap are mostly kept; elements added through master alloys and pure additions lose more (Mg, Sr, Na and B most).</p>
-   <div class="scroll"><table><thead><tr><th>Element</th><th>From ingot and scrap, %</th><th>From master alloys and additions, %</th></tr></thead><tbody id="recb"></tbody></table></div>
+  <div class="step"><span class="sn">3</span>Step 3<span class="stc" id="st3"></span></div>
+  <h2>Master alloys</h2>
+  <p class="note" style="max-width:80ch">Tick the ones you have for each element. Master alloys here include pure additions such as Mg ingot or Si metal. If you tick several for one element, the calculator picks the best combination.</p>
+  <div class="row"><button class="go" id="suggest">Tick recommended for all</button></div>
+  <div id="sfeed"></div>
+  <div id="srcs"></div>
+  <p class="or">Selected master alloys</p>
+  <div class="scroll"><table class="mt"><thead><tr><th>Master alloy</th><th class="num">In stock, <span class="u">g</span><br><span style="font-weight:400">(optional)</span></th><th></th></tr></thead><tbody id="matb"></tbody></table></div>
+  <div class="row"><label>Add another<select id="lib" style="min-width:240px;max-width:100%"></select></label><button id="add">Add</button></div>
+  <details style="margin-top:16px" id="scrapd"><summary style="font-weight:600">Scrap, returns or alloy ingot (optional)</summary>
+   <p class="note">Leave stock blank to use as much as helps. "Use all" forces the full amount in.</p>
+   <div class="row"><label>Material<select id="slib" style="min-width:240px;max-width:100%"></select></label><button id="sadd">Add</button></div>
+   <div class="scroll"><table class="mt"><thead><tr><th>Material</th><th class="num">In stock, <span class="u">g</span></th><th>Use all</th><th></th></tr></thead><tbody id="scrb"></tbody></table></div>
   </details>
  </div>
 </section>
@@ -131,10 +243,15 @@ details.an summary{cursor:pointer;font-size:13px;color:var(--b700);font-weight:6
 <style>
 #res{padding-bottom:32px}
 #res>.wrap{border-top:4px solid var(--b500)}
-#res .tot span{color:var(--g600)}
+.cw{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.cw label.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--b200);border-radius:8px;cursor:pointer;font-weight:600}
+.cw label.opt:has(input:checked){border-color:var(--b500);background:var(--b50)}
+.cw input[type=radio]{width:18px;min-height:18px;accent-color:var(--b500)}
+.cw .val{display:flex;gap:6px}
+.cw .val input{width:110px}
+.prac{margin:6px 0 4px;display:flex;align-items:center;gap:10px;font-weight:600}
+.prac input{width:20px;min-height:20px;accent-color:var(--b500)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;margin-top:14px}
-#res table{background:#fff}
-#res table th,#res table .note{color:var(--g500)}
 .msg{padding:10px 14px;border:1px solid var(--b200);border-left-width:4px;background:#fff;margin:10px 0}
 .msg.ok{background:var(--gn100);border-color:var(--gn500);color:var(--gn700)}
 .msg.cau{background:var(--am100);border-color:var(--am500);color:var(--am700)}
@@ -142,11 +259,14 @@ details.an summary{cursor:pointer;font-size:13px;color:var(--b700);font-weight:6
 .msg ul{margin:6px 0 0;padding-left:20px}
 .tot{display:flex;flex-wrap:wrap;gap:12px 36px;margin:10px 0 4px}
 .tot div{display:grid}
-.tot b{font-family:"Source Serif 4",Georgia,serif;font-size:32px;line-height:1.1}
-.tot span{font-size:13px}
-.grp td{background:var(--b50);font-size:13px;font-weight:700;color:var(--b700)}
+.tot b{font-family:"Source Serif 4",Georgia,serif;font-size:32px;line-height:1.1;color:var(--b800)}
+.tot span{font-size:13px;color:var(--g600)}
+.grp td{background:var(--b50);font-size:13px;font-weight:700;color:var(--b800)}
 .kgv{font-size:20px;font-weight:700}
-.mbar{height:10px;background:var(--b100);border-radius:5px;overflow:hidden;min-width:60px}
+.sv{font-size:13px;font-variant-numeric:tabular-nums;color:var(--g700);white-space:nowrap}
+.sum td{font-weight:700;border-top:2px solid var(--b300);border-bottom:0}
+.bal{font-size:13px;color:var(--g500)}
+.mbar{height:10px;background:var(--b100);border-radius:5px;overflow:hidden;min-width:50px}
 .mbar i{display:block;height:100%;background:var(--b500)}
 .trk{position:relative;height:14px;background:var(--b100);border-radius:7px;min-width:90px}
 .trk .band{position:absolute;top:0;bottom:0;background:var(--b300);border-radius:7px}
@@ -156,28 +276,150 @@ details.an summary{cursor:pointer;font-size:13px;color:var(--b700);font-weight:6
 .pill.ok{color:var(--gn700);background:var(--gn100);border-color:var(--gn500)}
 .pill.cau{color:var(--am700);background:var(--am100);border-color:var(--am500)}
 .pill.err{color:var(--rd700);background:var(--rd100);border-color:var(--rd500)}
+.order{margin-top:22px;padding-top:16px;border-top:1px solid var(--b200)}
+.order h3{font-family:"Source Serif 4",Georgia,serif;font-size:20px;margin:0 0 6px;color:var(--b900)}
+.order ol{padding-left:22px;margin:6px 0;max-width:86ch}.order li{margin:6px 0}
+.work{margin-top:26px;padding-top:20px;border-top:1px solid var(--b200)}
+.workd>summary{font-family:"Source Serif 4",Georgia,serif;font-size:20px;font-weight:600;color:var(--b900);cursor:pointer;padding:4px 0}
+.work h3{font-family:"Source Serif 4",Georgia,serif;font-size:22px;margin:0 0 8px;color:var(--b900)}
+.work ol{padding-left:22px;margin:8px 0 16px;max-width:80ch}
+.work li{margin:6px 0}
+.work li ul{padding-left:18px;margin:4px 0;color:var(--g600);font-size:15px}
+.mx th,.mx td{font-size:14px}
+.poss{margin-top:10px;color:var(--g900)}.poss summary{font-weight:700;color:var(--am700);cursor:pointer}.poss ol{margin:8px 0 0;padding-left:22px}.poss li{margin:8px 0}.poss .note{margin:2px 0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+#psum{display:none}
+@media print{
+ @page{margin:14mm}
+ body{background:#fff;font-size:12px}
+ header{padding:0 0 8px;margin:0;background:#fff}header h1{color:var(--b900);font-size:26px}header p,.sub{display:none}
+ .el{box-shadow:none;border:1.5px solid var(--b700)}
+ .sec,.acts,.cw,.prac,#pracd,footer .more,.step,#res h2,#flow{display:none!important}
+ #res>.wrap{border:0;box-shadow:none;padding:0;width:100%}
+ #psum{display:block;margin:0 0 10px;font-size:13px}
+ footer{background:#fff!important;color:var(--g700)!important;padding:8px 0!important;margin:0!important;border-top:1px solid var(--g300)}footer .who{background:none!important;color:var(--g900)!important;border:0!important;padding:0!important;min-height:0!important;box-shadow:none!important}footer .who b{display:none}footer a{transition:none!important}
+ table th,table td,.work li,.work li ul,.note,.bal{font-size:11px!important}.kgv{font-size:14px!important}
+ .el i{font-size:7px!important}
+ .cols{display:block}.cols>div{margin-bottom:14px}
+ .work{break-before:auto}
+ tr{break-inside:avoid}
+}
 </style>
 <section id="res">
  <div class="wrap">
-  <div class="step">Step 3</div>
-  <h2>What to charge</h2>
-  <div class="row" style="margin:8px 0"><button class="go" id="calc">Calculate</button><button id="copy">Copy result</button><span class="note" id="copied"></span></div>
+  <div class="step"><span class="sn">4</span>Step 4<span class="stc" id="st4"></span></div>
+  <h2>Casting weight and charge</h2>
+  <div class="cw" role="radiogroup" aria-label="Casting weight">
+   <label class="opt"><input type="radio" name="cw" value="std">1000 g (standard)</label>
+   <label class="opt"><input type="radio" name="cw" value="own">Other weight <span class="val"><input id="wv" type="number" min="0" step="any" aria-label="Casting weight"><select id="unit" aria-label="Unit"><option value="g">g</option><option value="kg">kg</option></select></span></label>
+  </div>
+  <label class="prac"><input type="checkbox" id="prac">Practical correction (melt losses)</label>
+  <details id="pracd" hidden open style="margin:4px 0 10px"><summary style="font-weight:600;font-size:14px">Melt yield and recovery</summary>
+   <p class="note">Off: ideal mass balance, weights add up to the casting weight. On: extra metal covers dross, and Mg, Sr, Na and B get extra for oxidation loss.</p>
+   <div class="row"><label>Metal yield after dross, %<input id="Y" type="number" min="50" max="100" step="0.5" style="width:120px"></label></div>
+   <div class="scroll"><table><thead><tr><th>Element</th><th>Recovery from base metal and scrap, %</th><th>Recovery from master alloys and additions, %</th></tr></thead><tbody id="recb"></tbody></table></div>
+  </details>
+  <div class="acts"><button class="go" id="calc">Calculate</button><button id="print">Print or save as PDF</button><button id="copy">Copy result</button><span class="note" id="copied"></span></div>
+  <div id="psum"></div>
   <div id="msg"></div>
   <div class="tot" id="tot"></div>
   <div class="cols">
-   <div>
-    <div class="scroll"><table><thead><tr><th>Material</th><th class="num">Charge, kg</th><th>Share</th><th class="num">%</th><th class="num">Left in stock, kg</th></tr></thead><tbody id="mixb"></tbody></table></div>
-   </div>
-   <div>
-    <div class="scroll"><table><thead><tr><th>Element</th><th class="num">Final %</th><th>Against your range</th><th class="num">Range</th><th></th></tr></thead><tbody id="compb"></tbody></table></div>
-    <p class="note" id="others"></p>
-    <p class="note">Bar: shaded band is your range; the mark is the predicted result, green when in range, amber near a limit, red outside.</p>
-   </div>
+   <div><div class="scroll"><table><thead><tr><th>Weigh out</th><th class="num">Weight</th><th>Share</th><th class="num">%</th><th>±0.1 g changes</th></tr></thead><tbody id="mixb"></tbody></table></div><p class="bal" id="balnote"></p></div>
+   <div><div class="scroll"><table><thead><tr><th>Element</th><th class="num">Final, wt%</th><th>Against your target</th><th class="num">Target, wt%</th><th></th></tr></thead><tbody id="compb"></tbody></table></div>
+    <p class="note" id="others"></p><p class="note">Mark: green on target, amber near a limit, red outside.</p></div>
   </div>
+  <div class="order" id="order"></div>
+  <div class="work" id="work"></div>
  </div>
 </section>
 
+<style>
+#how{padding:10px 0 4px}
+#how>.wrap>details>summary{font-family:"Source Serif 4",Georgia,serif;font-size:22px;font-weight:600;color:var(--b900);cursor:pointer}
+#how .eq{font-family:ui-monospace,Consolas,monospace;font-size:15px;background:var(--b50);border:1px solid var(--b200);border-radius:8px;padding:12px 14px;margin:12px 0;overflow-x:auto}
+#how p,#how li{max-width:78ch}
+#how dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 12px;font-size:15px}
+#how dt{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--b800)}
+#how dd{margin:0}
+#how .more2{margin-top:14px;padding-top:12px;border-top:1px solid var(--b200)}
+#how .more2>summary{font-family:"Source Serif 4",Georgia,serif;font-size:20px;font-weight:600;color:var(--b900);cursor:pointer}
+#how .src li{margin:6px 0}#how a{color:var(--b700)}
+.ex{border:1px solid var(--b200);border-radius:10px;padding:12px 14px;margin:12px 0}
+.ex h4{margin:0 0 6px;font-size:16px}
+.ex table td,.ex table th{font-size:14px}
+@media print{#how{display:none}}
+</style>
+<style>
+#corr .row label{min-width:0}
+.mm input{width:110px}
+.cmode{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.cmode label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--b200);border-radius:8px;cursor:pointer;font-weight:600;font-size:15px}
+.cmode label:has(input:checked){border-color:var(--b500);background:var(--b50)}
+.cmode input{width:18px;min-height:18px;accent-color:var(--b500)}
+@media print{#corr{display:none}}
+</style>
+<section class="sec" id="corr">
+ <div class="wrap">
+  <div class="step"><span class="sn">5</span>Step 5<span class="stc" id="st5"></span></div>
+  <h2>Melt correction</h2>
+  <p class="note" style="max-width:80ch">Enter the bath weight and the spectrometer reading. The targets come from step 2, the master alloys from step 3, and the base metal from step 1 is used to dilute.</p>
+  <div class="row">
+   <label>Bath weight<span style="display:flex;gap:6px"><input id="cbw" type="number" min="0" step="any" placeholder="e.g. 1000" style="width:130px"><select id="cbu" aria-label="Bath weight unit"><option value="g">g</option><option value="kg">kg</option></select></span></label>
+   <label>Crucible capacity (optional)<span style="display:flex;gap:6px;align-items:center"><input id="ccap" type="number" min="0" step="any" placeholder="no limit" style="width:130px"><span class="cu" style="font-weight:600;color:var(--g700)">g</span></span></label>
+  </div>
+  <div class="cmode" role="radiogroup" aria-label="Correction aim"><label><input type="radio" name="cmode" value="range">Back inside the range, least addition</label><label><input type="radio" name="cmode" value="target">Back to the target values</label></div>
+  <div class="scroll"><table class="mm"><thead><tr><th>Element</th><th class="num">Target, wt%</th><th>Measured, wt%</th></tr></thead><tbody id="cmb"></tbody></table></div>
+  <p class="note">Leave a measured value blank if that element was on target.</p>
+  <div class="acts"><button class="go" id="ccalc">Calculate correction</button></div>
+  <div id="cmsg"></div>
+  <div class="cols" id="cres"></div>
+ </div>
+</section>
 
+<section class="sec" id="how">
+ <div class="wrap">
+  <details>
+   <summary>How it works (optional)</summary>
+   <p>Each element's final content is the sum of what every material brings in:</p>
+   <div class="eq">wt%(E) = Σ m<sub>i</sub> × c<sub>i,E</sub> × r<sub>E</sub> ÷ W &nbsp;&nbsp;&nbsp; with &nbsp; Σ m<sub>i</sub> = W ÷ Y</div>
+   <dl>
+    <dt>m<sub>i</sub></dt><dd>mass of material i in the charge, g</dd>
+    <dt>c<sub>i,E</sub></dt><dd>wt% of element E in material i (base metal, master alloy or scrap)</dd>
+    <dt>r<sub>E</sub></dt><dd>recovery of E, 1 in the ideal case</dd>
+    <dt>W, Y</dt><dd>casting weight and metal yield (Y = 1 in the ideal case)</dd>
+   </dl>
+   <p>With one master alloy per element and pure aluminium this reduces to m = W × target ÷ content. For 4% Cu from AlCu50 in a 1000 g casting: 1000 × 0.04 ÷ 0.50 = 80 g. Real master alloys also carry Fe and Si, and the base metal has its own impurities, so all elements are solved together as a linear program (two-phase simplex):</p>
+   <ul>
+    <li>The unknowns are the masses of each material.</li>
+    <li>The masses add up to the charge, each element stays inside its min–max, and no material exceeds its stock.</li>
+    <li>The solver minimises the deviation from each target, then prefers scrap and base metal over master alloys.</li>
+   </ul>
+   <p>If no mix meets every limit, it returns the closest one and gives the reason: a missing master alloy, too much Fe from the base metal, or too little stock. The largest casting that stock allows is found by bisection on W.</p>
+   <p class="note">Alloy limits follow AA, BS 1490, EN 1706 and JIS designations; material analyses are typical nominal values. Check both against your certificates and customer specification.</p>
+  </details>
+  <details class="more2" id="exd">
+   <summary>Worked examples (checked against the calculator)</summary>
+   <p>Each hand calculation uses m = W × target ÷ content and treats the base metal as pure aluminium. The calculator also counts the impurities in the base metal and master alloys, so small differences are expected and explained.</p>
+   <div id="exs"></div>
+  </details>
+  <details class="more2">
+   <summary>Data sources</summary>
+   <ul class="src">
+    <li>Casting and ingot composition limits (AA designations such as A356.0, A380.0, 535.0): The Aluminum Association, <a href="https://www.aluminum.org/sites/default/files/2025-10/Pink%20Sheets%202025.pdf">Designations and Chemical Composition Limits for Aluminum Alloys in the Form of Castings and Ingot</a> ("Pink Sheets", rev. August 2025).</li>
+    <li>Wrought alloy limits (1050, 3003, 5xxx, 6061, 6063, 6082, 2024, 7075): The Aluminum Association, International Alloy Designations and Chemical Composition Limits for Wrought Aluminum and Wrought Aluminum Alloys ("Teal Sheets"), with EN 573-3.</li>
+    <li>European casting alloys (AlSi7Mg0.3, AlSi10Mg, AlSi12, AlSi9Cu3(Fe), AlSi8Cu3): EN 1706, Aluminium and aluminium alloys, Castings, Chemical composition and mechanical properties.</li>
+    <li>LM alloys (LM2 to LM27): BS 1490:1988, Specification for aluminium and aluminium alloy ingots and castings for general engineering purposes; withdrawn and replaced by EN 1706, still used in industry.</li>
+    <li>Japanese alloys: JIS H 5302:2006, Aluminium alloy die castings (ADC5, ADC6, ADC10, ADC12); JIS H 5202, Aluminium alloy castings (AC4C).</li>
+    <li>Master alloys (AlSi50, AlCu50, AlMn10, AlTi5B1, AlSr10 and others): EN 575:1995, Aluminium and aluminium alloys, Master alloys produced by melting, Specifications, and supplier datasheets.</li>
+    <li>Pure additions: ASTM B92 (magnesium ingot), ASTM B115 (copper cathode), ASTM B6 and EN 1179 (zinc ingot); silicon metal grades 553, 441 and 3303 are the trade designations by maximum Fe, Al and Ca content.</li>
+    <li>Atomic masses: IUPAC standard atomic weights, rounded to 4 significant figures.</li>
+    <li>Charging order and temperatures: general foundry practice, for example ASM Handbook Vol. 15, Casting.</li>
+   </ul>
+   <p class="note">The material analyses in this tool are typical mid-range values within these specifications, not data from a particular certificate. Limits were entered from the standards listed; check them against the current edition your customer specifies.</p>
+  </details>
+
+ </div>
+</section>
 
 <style>
 footer{background:var(--b700);color:var(--b100);margin-top:22px;padding:24px 0 28px}
@@ -211,9 +453,9 @@ const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
 const f=v=>v==null?'':(Math.abs(v)<1?v.toFixed(3):v.toFixed(2));
 const parse=s=>Object.fromEntries(s.split(',').map(p=>p.split(':')));
 
-const ROLE={Si:'Fluidity and castability',Fe:'Mostly an impurity; keep low',Cu:'Strength and machinability',Mn:'Neutralises Fe needles',Mg:'Heat-treat strength',Cr:'Grain and corrosion control',Ni:'High-temperature strength',Zn:'Strength; impurity in most castings',Ti:'Grain refining',Pb:'Machinability; impurity',Sn:'Bearing alloys; impurity',Sr:'Modifies eutectic silicon',B:'Grain refining with Ti',Be:'Cuts Mg oxidation; toxic dust',Na:'Modifies eutectic silicon',Ca:'Modifier; often an impurity',Sc:'Strength and grain refining',V:'Grain refining',Zr:'Grain and recrystallisation control',Sb:'Permanent Si modifier',Bi:'Free machining',Li:'Low density, high stiffness (Al-Li)',P:'Refines primary Si in hypereutectic alloys; spoils Na/Sr modification',Co:'Fe-phase corrector, heat resistance',Ga:'Impurity from primary metal; limit in conductor and anode grades',Ag:'Strength in Al-Cu-Ag alloys (201.0, 2195)',In:'Activates Al-Zn-In sacrificial anodes'};
+const ROLE={Si:'Fluidity and castability',Fe:'Mostly an impurity; keep low',Cu:'Strength and machinability',Mn:'Neutralises Fe needles',Mg:'Heat-treat strength',Cr:'Grain and corrosion control',Ni:'High-temperature strength',Zn:'Strength; impurity in most castings',Ti:'Grain refining',Pb:'Machinability; impurity',Sn:'Bearing alloys; impurity',Sr:'Modifies eutectic silicon',B:'Grain refining with Ti',Be:'Cuts Mg oxidation; toxic dust',Na:'Modifies eutectic silicon',Ca:'Modifier; often an impurity',Sc:'Strength and grain refining',V:'Grain refining',Zr:'Grain and recrystallisation control',Sb:'Permanent Si modifier',Bi:'Free machining',Li:'Low density, high stiffness (Al-Li)',P:'Refines primary Si in hypereutectic alloys; spoils Na/Sr modification',Co:'Fe-phase corrector, heat resistance',Ga:'Impurity from primary metal; limit in conductor and anode grades',Ag:'Strength in Al-Cu-Ag alloys (201.0, 2195)',In:'Activates Al-Zn-In sacrificial anodes',Ce:'Rare earth; strength at high temperature (Al-Ce alloys)',La:'Rare earth; added with Ce as mischmetal',Er:'Strengthening together with Sc and Zr',Y:'Grain refining and high-temperature strength',Hf:'Recrystallisation control in some wrought alloys',Cd:'Unwanted: toxic impurity, from low-grade zinc',Hg:'Unwanted: toxic impurity (anode activator only)',K:'Unwanted: from fluxes; causes edge cracking in Al-Mg',Ga:'Impurity from primary metal; activator in anode alloys'};
 const ELS=Object.keys(ROLE);
-const REC={Si:[100,95],Fe:[100,98],Cu:[100,98],Mn:[100,95],Mg:[95,85],Cr:[100,92],Ni:[100,98],Zn:[98,92],Ti:[100,90],Pb:[100,98],Sn:[100,98],Sr:[90,75],B:[95,80],Be:[95,90],Na:[50,50],Ca:[90,70],Sc:[100,90],V:[100,90],Zr:[100,90],Sb:[100,95],Bi:[100,90],Li:[90,70],P:[90,80],Co:[100,95],Ga:[100,100],Ag:[100,98],In:[100,95]};
+const REC={Si:[100,95],Fe:[100,98],Cu:[100,98],Mn:[100,95],Mg:[95,85],Cr:[100,92],Ni:[100,98],Zn:[98,92],Ti:[100,90],Pb:[100,98],Sn:[100,98],Sr:[90,75],B:[95,80],Be:[95,90],Na:[50,50],Ca:[90,70],Sc:[100,90],V:[100,90],Zr:[100,90],Sb:[100,95],Bi:[100,90],Li:[90,70],P:[90,80],Co:[100,95],Ga:[100,100],Ag:[100,98],In:[100,95],Ce:[100,90],La:[100,90],Er:[100,90],Y:[100,85],Hf:[100,90],Cd:[100,100],Hg:[100,100],K:[100,100]};
 
 /* standard alloys: "El:min-max", "-max" = up to max */
 const ALLOYS=[
@@ -253,23 +495,28 @@ const LIB=[
  ['add','Silicon metal 553','Si:98.5,Fe:.5'],['add','Silicon metal 441','Si:99,Fe:.4'],['add','Silicon metal 3303','Si:99.3,Fe:.3'],
  ['add','Magnesium ingot 99.8','Mg:99.8'],['add','Copper cathode','Cu:99.9'],['add','Zinc ingot SHG','Zn:99.9'],['add','Nickel cathode','Ni:99.8'],
  ['add','Mn 75 compact','Mn:75,Fe:.5'],['add','Cr 75 compact','Cr:75,Fe:.5'],['add','Fe 75 compact','Fe:75'],['add','Ti 75 compact','Ti:75,Fe:.3'],
- ['add','Tin ingot','Sn:99.9'],['add','Lead ingot','Pb:99.9'],['add','Bismuth metal','Bi:99.9'],['add','Antimony metal','Sb:99.6'],['add','Sodium metal (modifier)','Na:99'],['add','Silver granules','Ag:99.9'],['add','Indium ingot','In:99.99']];
+ ['add','Tin ingot','Sn:99.9'],['add','Lead ingot','Pb:99.9'],['add','Bismuth metal','Bi:99.9'],['add','Antimony metal','Sb:99.6'],['add','Sodium metal (modifier)','Na:99'],['add','Silver granules','Ag:99.9'],['add','Indium ingot','In:99.99'],
+ ['master','AlCu40','Cu:40,Fe:.2,Si:.1'],['master','AlCu33','Cu:33,Fe:.2,Si:.1'],['master','AlMn20','Mn:20,Fe:.3,Si:.15'],
+ ['master','AlMg50','Mg:50,Fe:.1,Si:.1'],['master','AlMg20','Mg:20,Fe:.1,Si:.1'],['master','AlFe20','Fe:20,Si:.15'],['master','AlFe45','Fe:45,Si:.2'],
+ ['master','AlCr10','Cr:10,Fe:.2,Si:.1'],['master','AlNi10','Ni:10,Fe:.2,Si:.1'],['master','AlNi30','Ni:30,Fe:.3,Si:.1'],['master','AlTi6','Ti:6,Fe:.2,Si:.1'],
+ ['master','AlB4','B:4,Fe:.2,Si:.1'],['master','AlB8','B:8,Fe:.2,Si:.15'],['master','AlSr5','Sr:5,Fe:.15,Si:.1'],['master','AlSr15','Sr:15,Fe:.15,Si:.1'],
+ ['master','AlZr5','Zr:5,Fe:.2,Si:.1'],['master','AlZr15','Zr:15,Fe:.2,Si:.1'],['master','AlV5','V:5,Fe:.2,Si:.1'],['master','AlV4','V:4,Fe:.2,Si:.1'],
+ ['master','AlBe3','Be:3,Fe:.2,Si:.1'],['master','AlCa6','Ca:6,Fe:.2,Si:.1'],['master','AlSc1','Sc:1,Fe:.1,Si:.05'],['master','AlCo5','Co:5,Fe:.2,Si:.1'],
+ ['master','AlLi5','Li:5,Fe:.1,Si:.05'],['master','CuP8','Cu:92,P:8'],['master','CuP10','Cu:90,P:10'],['master','AlSb10','Sb:10,Fe:.2,Si:.1'],
+ ['master','AlCe10','Ce:10,Fe:.2,Si:.1'],['master','AlCe20','Ce:20,Fe:.2,Si:.1'],['master','AlRE10 (mischmetal)','Ce:6,La:3.5,Fe:.2,Si:.1'],['master','AlLa10','La:10,Fe:.2,Si:.1'],
+ ['master','AlEr6','Er:6,Fe:.2,Si:.1'],['master','AlEr10','Er:10,Fe:.2,Si:.1'],['master','AlY10','Y:10,Fe:.2,Si:.1'],['master','AlY5','Y:5,Fe:.2,Si:.1'],
+ ['master','AlHf5','Hf:5,Fe:.2,Si:.1'],['master','AlBi10','Bi:10,Fe:.2,Si:.1'],['master','AlAg10','Ag:10,Fe:.2,Si:.1'],['master','AlIn5','In:5,Fe:.2,Si:.1'],
+ ['add','Magnesium ingot 99.9','Mg:99.9'],['add','Electrolytic manganese flake 99.7','Mn:99.7'],['add','Mn 85 compact','Mn:85,Fe:.5'],
+ ['add','Fe 80 compact','Fe:80'],['add','Cr 80 compact','Cr:80,Fe:.5'],['add','Copper wire scrap (bright)','Cu:99.5,Pb:.02'],
+ ['add','Zinc ingot HG 99.95','Zn:99.95,Pb:.03'],['add','Zinc ingot PW 98.5 (prime western)','Zn:98.5,Pb:1.2,Cd:.2,Fe:.05'],['add','Nickel pellets 99.9','Ni:99.9'],
+ ['add','Ni 75 compact','Ni:75,Fe:.5'],['add','Cobalt metal 99.8','Co:99.8'],['add','Lithium metal 99.9','Li:99.9'],['add','Tin ingot 99.85','Sn:99.85,Pb:.05'],
+ ['add','Lead ingot 99.97','Pb:99.97'],['add','Antimony metal 99.85','Sb:99.85'],['add','Silver shot 99.99','Ag:99.99'],['add','Indium 99.995','In:99.995'],
+ ['add','Gallium metal 99.99','Ga:99.99'],['add','Calcium silicide (CaSi)','Ca:30,Si:60,Fe:5'],['add','Calcium metal granules 99','Ca:99'],
+ ['add','Strontium metal 99','Sr:99'],['add','Mischmetal (Ce-La)','Ce:52,La:28'],['add','Sodium-based modifier flux','Na:30,K:5'],['add','Boron salt KBF4','B:8.6,K:31'],['add','Titanium salt K2TiF6','Ti:20,K:32'],['add','Ti 75 compact (flux free)','Ti:75,Fe:.3'],['add','Bismuth needles 99.99','Bi:99.99'],['add','Tin-lead solder 60/40','Sn:60,Pb:40'],['add','Antimony-lead (hard lead)','Pb:94,Sb:6']];
 const LIBF={};
 LIB.forEach(([t,n,c])=>LIBF[n]={type:t,comp:Object.fromEntries(Object.entries(parse(c)).map(([k,v])=>[k,+v]))});
 ALLOYS.forEach(([g,l])=>l.forEach(([n,s])=>LIBF[n]={type:'ingot',comp:nominal(s)}));
 const CAN=new Set();Object.values(LIBF).forEach(m=>Object.keys(m.comp).forEach(e=>CAN.add(e)));
-
-/* ---------- state ---------- */
-const KEY='alcharge-v3';let S,R=null;
-function setAlloy(n){S.alloy=n;if(!SPEC[n])return;const sp=parse(SPEC[n]);S.sel=Object.keys(sp);S.rng={};
- S.sel.forEach(e=>{const[a,b]=sp[e].split('-');S.rng[e]={min:a||'',max:b||''}})}
-function defaults(){S={W:500,Y:97,alloy:'',sel:[],rng:{},rec:JSON.parse(JSON.stringify(REC)),
- mats:[{n:'P1020 (99.7% Al)',q:''},{n:'A356.0',q:200},{n:'Alloy wheel scrap (Troma, A356)',q:150},{n:'Silicon metal 553',q:''},{n:'Magnesium ingot 99.8',q:''},{n:'AlTi5B1',q:''},{n:'AlSr10',q:''}]};
- setAlloy('A356.0');S.rng.Ti.min=0.08;S.sel.push('Sr');S.rng.Sr={min:0.008,max:0.02};S.alloy='';return S}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.mats&&s.sel){s.rec={...JSON.parse(JSON.stringify(REC)),...(s.rec||{})};return S=s}}catch(e){}return defaults()}
-const comp=m=>m.c||(LIBF[m.n]?LIBF[m.n].comp:{});
-const typ=m=>(LIBF[m.n]||{}).type||'scrap';
 
 /* ---------- two-phase simplex: min c.x, A x (L|G|E) b, x>=0 ---------- */
 function lp(c,A,b,t){
@@ -295,150 +542,408 @@ function lp(c,A,b,t){
  const st=run(c2,isArt);if(st!='opt')return{status:st};
  const x=new Array(n).fill(0);for(let i=0;i<m;i++)if(B[i]<n)x[B[i]]=T[i][N];return{status:'ok',x}}
 
-/* ---------- chemistry ---------- */
-const PRIO={scrap:0,ingot:0.2,primary:0.6,master:1,add:1};
-function coef(m,e){const r=S.rec[e]||[100,100],ad=['master','add'].includes(typ(m));return(comp(m)[e]||0)*(ad?r[1]:r[0])/100/((num(S.Y)||100)/100)}
-function chem(kg){const tot=kg.reduce((a,b)=>a+b,0),o={};ELS.forEach(e=>o[e]=tot?S.mats.reduce((a,m,i)=>a+kg[i]/tot*coef(m,e),0):0);return o}
-function lim(e){const r=S.rng[e]||{};let mn=num(r.min),mx=num(r.max),sw=false;if(mn!=null&&mx!=null&&mn>mx){[mn,mx]=[mx,mn];sw=true}return{mn,mx,sw,aim:mn!=null&&mx!=null?(mn+mx)/2:null}}
 
-function solve(){
- const W=num(S.W)||0;if(W<=0)return{err:'Enter the melt weight you want in step 1.'};
- if(!S.mats.length)return{err:'Add at least one material in step 2.'};
- const C=W/((num(S.Y)||100)/100),n=S.mats.length,lo=[],hi=[];
- S.mats.forEach(m=>{const q=num(m.q);hi.push(q==null?1:Math.min(1,q/C));lo.push(m.all&&q!=null?Math.min(q/C,1):0)});
- const sumLo=lo.reduce((a,b)=>a+b,0)*C,sumHi=S.mats.reduce((a,m)=>a+(num(m.q)==null?Infinity:num(m.q)),0);
- if(sumLo>C+0.01)return{err:`The quantities marked "use all" add up to ${sumLo.toFixed(0)} kg, more than the ${C.toFixed(0)} kg charge needed. Untick some, or raise the melt weight.`};
- if(sumHi<C-0.01)return{err:`Your materials add up to only ${sumHi.toFixed(0)} kg, but ${C.toFixed(0)} kg of charge is needed (${W} kg melt plus dross loss). Add more stock, or leave one quantity blank so it can be used as needed.`};
- const els=S.sel.map(e=>({e,a:S.mats.map(m=>coef(m,e)),...lim(e)}));
+/* ---------- suggestions: usual master alloy per element ---------- */
+const PREF={Si:'AlSi50',Cu:'AlCu50',Mn:'AlMn10',Mg:'Magnesium ingot 99.8',Ti:'AlTi5B1',B:'AlTi5B1',Sr:'AlSr10',Cr:'AlCr20',Fe:'AlFe10',Ni:'AlNi20',Zr:'AlZr10',V:'AlV10',Zn:'Zinc ingot SHG',Be:'AlBe5',Ca:'AlCa10',Sc:'AlSc2',Co:'AlCo10',Li:'AlLi10',P:'CuP14 (phosphor copper)',Sn:'Tin ingot',Pb:'Lead ingot',Ce:'AlCe10',La:'AlRE10 (mischmetal)',Er:'AlEr6',Y:'AlY10',Hf:'AlHf5',Ga:'Gallium metal 99.99',Bi:'Bismuth metal',Sb:'Antimony metal',Na:'Sodium metal (modifier)',Ag:'Silver granules',In:'Indium ingot'};
+const WHY={'AlSi50':'Dissolves faster and at a lower temperature than lump silicon','Silicon metal 553':'Cheapest Si source, but slow to dissolve','AlCu50':'Melts readily; pure copper dissolves slowly','AlMn10':'Pure Mn hardly dissolves in aluminium','Magnesium ingot 99.8':'Mg is added as pure metal, plunged in late to limit burning','AlTi5B1':'Standard grain refiner; supplies Ti and B together','AlTi10':'Ti without boron','AlSr10':'Standard modifier for eutectic silicon','AlCr20':'Pure Cr will not dissolve at melt temperature','AlFe10':'Controlled Fe addition','AlNi20':'Easier to dissolve than pure nickel','AlZr10':'Pure Zr will not dissolve at melt temperature','AlV10':'Pure V will not dissolve at melt temperature','Zinc ingot SHG':'Zn melts low and dissolves easily as pure metal','AlBe5':'Small Be addition to cut Mg oxidation','AlCa10':'Controlled Ca addition','AlSc2':'Usual form for scandium','AlCo10':'Pure Co dissolves slowly','AlLi10':'Lithium is too reactive to add pure','CuP14 (phosphor copper)':'Standard phosphorus source for refining primary Si','Tin ingot':'Low-melting, added pure','Lead ingot':'Low-melting, added pure','Bismuth metal':'Low-melting, added pure','Antimony metal':'Added pure as a permanent modifier','Sodium metal (modifier)':'Vacuum-packed sodium for modification','Silver granules':'Added pure','Indium ingot':'Added pure'};
+
+Object.assign(WHY,{'AlCu40':'Lower-Cu master alloy, melts at about 600 °C','AlCu33':'Near-eutectic Al-Cu, the lowest-melting Cu master alloy','AlMn20':'Richer Mn master alloy','AlMg50':'Pre-alloyed Mg; less burning than pure Mg','AlMg20':'Diluted Mg master alloy, gentle addition','AlFe20':'Richer Fe master alloy','AlFe45':'High-Fe master alloy, small addition','AlCr10':'Leaner Cr master alloy, dissolves easily','AlNi10':'Leaner Ni master alloy','AlNi30':'Richer Ni master alloy','AlTi6':'Ti without boron','AlB4':'Boron master alloy','AlB8':'Rich boron master alloy','AlSr5':'Lean Sr modifier for small melts','AlSr15':'Rich Sr modifier, smaller addition','AlZr5':'Lean Zr master alloy','AlZr15':'Rich Zr master alloy','AlV5':'Vanadium master alloy','AlV4':'Vanadium master alloy','AlBe3':'Beryllium master alloy; handle with care','AlCa6':'Leaner Ca master alloy','AlSc1':'Lean Sc master alloy','AlCo5':'Lean Co master alloy','AlLi5':'Lean Li master alloy','CuP8':'Phosphor copper, lower P','CuP10':'Phosphor copper','AlSb10':'Sb modifier in master alloy form','AlCe10':'Usual form for cerium','AlCe20':'Rich Ce master alloy','AlRE10 (mischmetal)':'Mixed Ce and La, cheaper than pure Ce','AlLa10':'Lanthanum master alloy','AlEr6':'Usual form for erbium','AlEr10':'Rich Er master alloy','AlY10':'Yttrium master alloy','AlY5':'Lean Y master alloy','AlHf5':'Hafnium master alloy','AlBi10':'Bi in master alloy form, less segregation','AlAg10':'Ag in master alloy form','AlIn5':'In in master alloy form','Magnesium ingot 99.9':'Higher-purity magnesium','Electrolytic manganese flake 99.7':'Pure Mn; dissolves slowly, needs a hot melt','Mn 85 compact':'Rich Mn tablet; dissolves with flux','Fe 80 compact':'Rich Fe tablet; dissolves with flux','Cr 80 compact':'Rich Cr tablet; dissolves with flux','Copper wire scrap (bright)':'Cheap clean copper; dissolves slowly','Zinc ingot HG 99.95':'High-grade zinc','Zinc ingot PW 98.5 (prime western)':'Cheapest zinc, but brings in Pb and Cd','Nickel pellets 99.9':'Pure nickel, dissolves slowly','Ni 75 compact':'Ni tablet; dissolves with flux','Cobalt metal 99.8':'Pure cobalt, dissolves slowly','Lithium metal 99.9':'Very reactive; needs a protected melt','Tin ingot 99.85':'Commercial-grade tin','Lead ingot 99.97':'Refined lead','Antimony metal 99.85':'Commercial antimony','Silver shot 99.99':'Fine silver','Indium 99.995':'High-purity indium','Gallium metal 99.99':'Pure gallium; melts at 30 °C','Calcium silicide (CaSi)':'Cheap Ca source; also adds Si','Calcium metal granules 99':'Pure Ca, very reactive','Strontium metal 99':'Pure Sr; reactive, store under oil','Mischmetal (Ce-La)':'Mixed rare earths, cheapest form','Sodium-based modifier flux':'Salt flux for sodium modification; brings K','Boron salt KBF4':'Salt route for B; brings K','Titanium salt K2TiF6':'Salt route for Ti; brings K','Ti 75 compact (flux free)':'Ti tablet','Bismuth needles 99.99':'High-purity bismuth','Tin-lead solder 60/40':'Adds Sn and Pb together','Antimony-lead (hard lead)':'Adds Pb with some Sb','AlSi20':'Lower Si master alloy; good for small Si additions','Silicon metal 441':'Purer silicon metal, lower Fe','Silicon metal 3303':'High-purity silicon metal, lowest Fe','Copper cathode':'Pure copper; dissolves slowly, stir well','AlMn25':'Richer Mn master alloy, smaller addition','Mn 75 compact':'Compact tablet; dissolves with flux','Cr 75 compact':'Compact tablet; dissolves with flux','Fe 75 compact':'Compact tablet; dissolves with flux','Ti 75 compact':'Compact tablet; Ti without boron','AlTi3B1':'Grain refiner, a little more B per Ti','AlB3':'Boron without titanium','AlTi10':'Ti without boron','Nickel cathode':'Pure nickel; dissolves slowly'});
+const PURP={'CuP14 (phosphor copper)':['P'],'CuP8':['P'],'CuP10':['P'],'AlTi5B1':['Ti','B'],'AlTi3B1':['Ti','B'],'Calcium silicide (CaSi)':['Ca'],'AlRE10 (mischmetal)':['Ce','La'],'Mischmetal (Ce-La)':['Ce','La'],'Sodium-based modifier flux':['Na'],'Boron salt KBF4':['B'],'Titanium salt K2TiF6':['Ti'],'Tin-lead solder 60/40':['Sn','Pb'],'Antimony-lead (hard lead)':['Pb','Sb']};
+function purpose(n){if(PURP[n])return PURP[n];if(!LIBF[n])return[];const t=Object.entries(LIBF[n].comp).sort((a,b)=>b[1]-a[1])[0];return t?[t[0]]:[]}
+function srcOpts(e){const r=recFor(e);return Object.entries(LIBF).filter(([n,m])=>['master','add'].includes(m.type)&&purpose(n).includes(e)).map(([n])=>n).sort((a,b)=>(b==r)-(a==r))}
+function recFor(e){return e=='B'&&!S.sel.includes('Ti')?'AlB3':PREF[e]}
+function needEls(){const b=baseMat();return S.sel.filter(e=>{const l=lim(e),need=l.t??l.mn??0;return need>0&&(b.comp[e]||0)<need})}
+const hasMat=n=>S.mats.some(m=>m.n==n);
+function addMat(n){if(LIBF[n]&&!hasMat(n))S.mats.push({n,why:WHY[n]||''})}
+
+/* ---------- state ---------- */
+const KEY='architect-al-v4';let S,R=null;
+function blank(e){return{t:'',min:'',max:''}}
+function defaults(){S={corr:{bw:'',bu:'g',cap:'',mode:'range',meas:{}},pur:'99.9',purc:'',bfe:'',bsi:'',sel:['Si','Mg'],tgt:{Si:{t:7,min:'',max:''},Mg:{t:0.3,min:'',max:''}},alloy:'',quick:'Al-7Si-0.3Mg',
+ mats:[{n:'AlSi50',why:WHY.AlSi50,sug:1},{n:'Magnesium ingot 99.8',why:WHY['Magnesium ingot 99.8'],sug:1}],scrap:[],cw:'std',wv:'',unit:'g',prac:false,Y:97,rec:JSON.parse(JSON.stringify(REC))};return S}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sel&&s.mats){s.rec={...JSON.parse(JSON.stringify(REC)),...(s.rec||{})};s.scrap=s.scrap||[];s.corr=s.corr||{bw:'',bu:'g',cap:'',mode:'range',meas:{}};s.corr.meas=s.corr.meas||{};return S=s}}catch(e){}return defaults()}
+
+/* ---------- materials ---------- */
+const purity=()=>S.pur=='custom'?num(S.purc):+S.pur;
+function baseImp(){const p=purity(),imp=p==null?0:Math.max(0,100-p);return{imp,fe:num(S.bfe)??imp*0.5,si:num(S.bsi)??imp*0.4,auto:{fe:imp*0.5,si:imp*0.4}}}
+function baseMat(){const p=purity()??99.7,b=baseImp();return{n:`Aluminium ${p}%`,base:true,comp:{Fe:b.fe,Si:b.si,Oth:Math.max(0,b.imp-b.fe-b.si)}}}
+const L=()=>[{...baseMat(),q:S.bq},...S.mats.filter(m=>!LIBF[m.n]||purpose(m.n).some(e=>S.sel.includes(e))),...S.scrap.map(m=>({...m,scr:true}))];
+const comp=m=>m.base?m.comp:(m.c||(LIBF[m.n]?LIBF[m.n].comp:{}));
+const typ=m=>m.base?'base':(LIBF[m.n]||{}).type||'scrap';
+const isAdd=m=>['master','add'].includes(typ(m));
+const Yf=()=>S.prac?(num(S.Y)||100)/100:1;
+function rf(e,m){if(!S.prac)return 1;const r=S.rec[e]||[100,100];return(isAdd(m)?r[1]:r[0])/100}
+const coef=(m,e)=>(comp(m)[e]||0)*rf(e,m)/Yf();
+const kgU=()=>S.cw=='own'&&S.unit=='kg';
+const Wg=()=>S.cw=='own'?(num(S.wv)||0)*(S.unit=='kg'?1000:1):1000;
+const qG=m=>{const q=num(m.q);return q==null?null:q*(kgU()?1000:1)};
+function fw(g){if(kgU())return(g/1000).toFixed(g<1000?4:3)+' kg';return(g<1?g.toFixed(3):g.toFixed(2))+' g'}
+function lim(e){const r=S.tgt[e]||{};let t=num(r.t),mn=num(r.min),mx=num(r.max),sw=false;if(mn!=null&&mx!=null&&mn>mx){[mn,mx]=[mx,mn];sw=true}
+ return{t,mn,mx,sw,aim:t??(mn!=null&&mx!=null?(mn+mx)/2:null)}}
+function chem(g){const tot=g.reduce((a,b)=>a+b,0),o={},Lm=L();[...ELS,'Oth'].forEach(e=>o[e]=tot?Lm.reduce((a,m,i)=>a+g[i]/tot*coef(m,e),0):0);return o}
+function label(){if(S.alloy)return S.alloy;const p=S.sel.map(e=>{const l=lim(e);return l.aim!=null?`${+l.aim.toFixed(3)}${e}`:''}).filter(Boolean);return p.length?'Al-'+p.join('-'):'your alloy'}
+
+/* ---------- checks before solving ---------- */
+function validate(){const er=[],Lm=L(),p=purity();
+ if(p==null||p<90||p>100)er.push('Base metal purity must be between 90 and 100%.');
+ {const b=baseImp();if(b.fe+b.si>b.imp+1e-9)er.push(`Fe + Si in the base metal (${f(b.fe+b.si)}%) is more than its total impurity (${f(b.imp)}%). Check the purity or the certificate values in step 1.`)}
+ S.sel.forEach(e=>{const l=lim(e);if(l.t==null&&l.mn==null&&l.mx==null)er.push(`${e} has no target yet. Enter a target (or min/max) for ${e} in step 2, or remove it.`)});
+ if(Wg()<=0)er.push('Enter a casting weight above zero.');
+ if(!S.sel.length)er.push('Choose at least one element in step 2.');
+ const tot=S.sel.reduce((a,e)=>{const l=lim(e);return a+(l.t??l.mn??0)},0);
+ if(tot>=100)er.push(`Your alloying elements add up to ${f(tot)}%, which leaves no room for aluminium.`);
+ S.sel.forEach(e=>{const l=lim(e);if(l.t!=null&&((l.mn!=null&&l.t<l.mn)||(l.mx!=null&&l.t>l.mx)))er.push(`${e}: the target ${f(l.t)}% lies outside its own min–max range.`)});
+ S.sel.forEach(e=>{const l=lim(e),need=l.t??l.mn;if(need>0&&!Lm.some(m=>(comp(m)[e]||0)>0))er.push({html:`No master alloy selected for ${e}. Pick one you have: `+srcOpts(e).map(n=>`<button class="mini" data-pick="${esc(n)}" data-e="${e}">${esc(n)}${n==recFor(e)?' (recommended)':''}</button>`).join('')})});
+ return er}
+
+/* ---------- solve (grams) ---------- */
+const PRIO={scrap:0,ingot:0.2,base:0.6,master:1,add:1};
+function solve(opt={}){const er=validate();if(er.length)return{errs:er};
+ const W=opt.W??Wg(),C=W/Yf(),Lm=L(),n=Lm.length,lo=[],hi=[];
+ Lm.forEach(m=>{const q=opt.noStock?null:qG(m);hi.push(q==null?1:Math.min(1,q/C));lo.push(m.scr&&m.all&&q!=null?Math.min(q/C,1):0)});
+ if(lo.reduce((a,b)=>a+b,0)>1+1e-9)return{errs:[`The scrap marked "use all" is more than the ${fw(C)} needed.`]};
+ const els=S.sel.map(e=>({e,a:Lm.map(m=>coef(m,e)),...lim(e)}));
  const sc=o=>Math.max(o.aim??o.mx??o.mn??1,0.005);
- function build(soft){
-  const A=[],b=[],t=[],ex=[],rows=[];
+ function build(soft){const A=[],b=[],t=[],ex=[],rows=[];
   A.push(new Array(n).fill(1));b.push(1);t.push('E');
-  for(let k=0;k<n;k++){if(lo[k]>0){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(lo[k]);t.push('G')}
-   if(hi[k]<1){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(hi[k]);t.push('L')}}
+  for(let k=0;k<n;k++){if(lo[k]>0){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(lo[k]);t.push('G')}if(hi[k]<1){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(hi[k]);t.push('L')}}
   const base=A.length;
-  els.forEach(o=>{
-   if(o.mn!=null)rows.push({a:o.a,b:o.mn,t:'G',k:soft?[1]:null,w:1e4/Math.max(sc(o),1)});
+  els.forEach(o=>{if(o.mn!=null)rows.push({a:o.a,b:o.mn,t:'G',k:soft?[1]:null,w:1e4/Math.max(sc(o),1)});
    if(o.mx!=null)rows.push({a:o.a,b:o.mx,t:'L',k:soft?[-1]:null,w:1e4/Math.max(sc(o),1)});
-   if(o.aim!=null)rows.push({a:o.a,b:o.aim,t:'E',k:[1,-1],w:(soft?1:100)/sc(o)})});
+   if(o.aim!=null)rows.push({a:o.a,b:o.aim,t:'E',k:[1,-1],w:(o.t!=null?1e3:100)/sc(o)})});
   rows.forEach(r=>{A.push(r.a.slice());b.push(r.b);t.push(r.t);r.ix=[];if(r.k)r.k.forEach(()=>{r.ix.push(ex.length);ex.push(r.w)})});
   const nx=n+ex.length,AA=A.map(r=>{const z=new Array(nx).fill(0);r.forEach((v,j)=>z[j]=v);return z});
   rows.forEach((r,ri)=>r.ix.forEach((j,q)=>AA[base+ri][n+j]=r.k[q]));
-  const cost=[...S.mats.map(m=>0.01*PRIO[typ(m)]),...ex];
-  return lp(cost,AA,b,t)}
- let res=build(false),soft=false;if(res.status!='ok'){res=build(true);soft=true}
- if(res.status!='ok')return{err:'No workable mix found. Check the quantities in step 2.'};
- return{kg:res.x.slice(0,n).map(v=>Math.max(0,v)*C),soft,C}}
+  return lp([...Lm.map(m=>0.01*PRIO[typ(m)]),...ex],AA,b,t)}
+ const toG=r=>r.x.slice(0,n).map(v=>Math.max(0,v)*C),meets=g=>{const ch=chem(g);return S.sel.every(e=>stat(e,ch[e])[0]!='err')};
+ let res=build(false),hard=false;if(res.status=='ok'&&meets(toG(res)))hard=true;
+ if(!hard&&opt.hardOnly)return{hard:false};if(res.status!='ok')res=build(true);
+ if(res.status!='ok')return{errs:['No workable mix found. Check the quantities of scrap in step 3.']};
+ return{g:res.x.slice(0,n).map(v=>Math.max(0,v)*C),C,W,hard}}
 
-/* what each element can reach with the stock alone */
-function reach(e,dir){const W=num(S.W)||0,C=W/((num(S.Y)||100)/100),n=S.mats.length,A=[new Array(n).fill(1)],b=[1],t=['E'];
- S.mats.forEach((m,k)=>{const q=num(m.q);if(q!=null&&q/C<1){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(q/C);t.push('L')}
-  if(m.all&&q!=null){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(Math.min(q/C,1));t.push('G')}});
- const a=S.mats.map(m=>coef(m,e)),r=lp(a.map(v=>dir*v),A,b,t);
- return r.status=='ok'?a.reduce((s,v,i)=>s+v*r.x[i],0):null}
-function diagnose(e,low){const{mn,mx}=lim(e);
- const libRich=Object.entries(LIBF).filter(([n,m])=>['master','add'].includes(m.type)&&(m.comp[e]||0)>5).map(([n])=>n).slice(0,2);
- const libLean=['P1020 (99.7% Al)','P0610 (99.85% Al)'].filter(n=>(LIBF[n].comp[e]||0)<(mx??0)*0.5);
- if(low){const best=reach(e,-1);
-  if(best!=null&&best<mn-1e-6)return`<b>${e} cannot reach ${f(mn)}%.</b> With your materials and quantities the most ${e} you can get is ${f(best)}%. Add ${libRich.length?libRich.join(' or '):'a material rich in '+e}, or more of a material that carries ${e}.`;
-  return`<b>${e} is low</b> because raising it would push another element out of range. Loosen one of the other ranges or add ${libRich.join(' or ')||'a purer '+e+' addition'}.`}
- const best=reach(e,1);
- if(best!=null&&best>mx+1e-6){const carriers=S.mats.filter(m=>!['master','add'].includes(typ(m))).map(m=>[m.n,comp(m)[e]||0]).filter(x=>x[1]>mx).map(x=>`${x[0]} (${f(x[1])}%)`);
-  return`<b>${e} cannot come down to ${f(mx)}%.</b> With your materials and quantities the least ${e} you can get is ${f(best)}%${carriers.length?', because '+carriers.join(', ')+(carriers.length>1?' carry':' carries')+' more than that':''}. Add a low-${e} base such as ${libLean[0]||'primary aluminium'} to dilute it, or raise its available quantity.`}
- return`<b>${e} is high</b> because lowering it would push another element out of range. Loosen one of the other ranges or add ${libLean[0]||'primary aluminium'} to dilute.`}
+function stat(e,v){const l=lim(e);
+ if(l.mn!=null&&v<l.mn-1e-6)return['err','Low'];if(l.mx!=null&&v>l.mx+1e-6)return['err','High'];
+ if(l.t!=null&&l.mn==null&&l.mx==null){const tol=Math.max(0.002,l.t*0.005);return Math.abs(v-l.t)<=tol?['ok','On target']:['err',v<l.t?'Low':'High']}
+ if(l.mn!=null&&l.mx!=null){const g=(l.mx-l.mn)*0.1;if(v<l.mn+g||v>l.mx-g)return['cau','Near limit']}
+ else if(l.mx!=null&&v>l.mx*0.9)return['cau','Near limit'];
+ return['ok',l.t!=null?'On target':'OK']}
 
-/* ---------- step 1 render ---------- */
-function renderAlloy(){const sel=S.sel,opt=n=>`<option ${S.alloy==n?'selected':''}>${esc(n)}</option>`;let html,count=0,all=0;
- if(!sel.length){html=ALLOYS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([n])=>{count++;return opt(n)}).join('')}</optgroup>`).join('');all=count}
- else{const best=[],near=[],MIN_=['Ti','Sr','B','Na','Sb','Be','Ca','Zr','V','Sc','P'],core=sel.filter(e=>!MIN_.includes(e)),mins=core.filter(e=>(num((S.rng[e]||{}).min)||0)>0),want=mins.length?mins:core;
-  ALLOYS.forEach(([g,l])=>l.forEach(([n,s])=>{all++;const sp=parse(s);if(!want.length||!want.every(e=>e in sp))return;
-   const maj=Object.keys(sp).filter(e=>!MIN_.includes(e)&&num(sp[e].split('-')[0])!=null);
-   if(!want.every(e=>maj.includes(e))&&n!=S.alloy)return;const extra=maj.filter(e=>!want.includes(e)).length;(extra==0?best:near).push([extra,n])}));
-  best.sort((a,b)=>a[1].localeCompare(b[1]));near.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));count=best.length+near.length;
-  html=(best.length?`<optgroup label="Alloyed with ${esc(want.join(', '))} only">${best.map(x=>opt(x[1])).join('')}</optgroup>`:'')
-   +(near.length?`<optgroup label="Alloyed with ${esc(want.join(', '))} and more">${near.map(x=>opt(x[1])).join('')}</optgroup>`:'')}
- $('alloy').innerHTML=`<option value="">${count?'Choose…':'No standard alloy uses these elements'}</option>`+html;
- $('alab').textContent=sel.length?`Standard alloys that use your elements (${count} of ${all})`:'Start from a standard alloy (optional)'}
+/* what the listed materials can reach for one element */
+function reach(e,dir){const C=Wg()/Yf(),Lm=L(),n=Lm.length,A=[new Array(n).fill(1)],b=[1],t=['E'];
+ Lm.forEach((m,k)=>{const q=qG(m);if(q!=null&&q/C<1){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(q/C);t.push('L')}if(m.scr&&m.all&&q!=null){const r=new Array(n).fill(0);r[k]=1;A.push(r);b.push(Math.min(q/C,1));t.push('G')}});
+ const a=Lm.map(m=>coef(m,e)),r=lp(a.map(v=>dir*v),A,b,t);return r.status=='ok'?a.reduce((s,v,i)=>s+v*r.x[i],0):null}
+function diagnose(e,low){const l=lim(e),goal=low?(l.mn??l.t):(l.mx??l.t);
+ if(low){const best=reach(e,-1);if(best!=null&&best<goal-1e-6)return`${e} can't reach ${f(goal)}%: the most possible with your materials is ${f(best)}%. Add ${PREF[e]||'a material rich in '+e}, or a richer master alloy.`;
+  return`${e} is low because raising it pushes another element off target. Loosen one of the other ranges, or add ${PREF[e]||'a purer '+e+' source'}.`}
+ const best=reach(e,1);if(best!=null&&best>goal+1e-6){const c=L().filter(m=>!isAdd(m)&&(comp(m)[e]||0)>goal).map(m=>`${m.n} (${f(comp(m)[e])}%)`);
+  return`${e} can't come down to ${f(goal)}%: the least possible is ${f(best)}%${c.length?', because '+c.join(', ')+' carr'+(c.length>1?'y':'ies')+' more than that':''}. Use a purer base metal in step 1, or remove the material that brings in ${e}.`}
+ return`${e} is high because lowering it pushes another element off target. Loosen one of the other ranges or use a purer base metal.`}
+
+/* ---------- step 1 ---------- */
+function renderBase(){$('bq').value=S.bq??'';$('pur').value=S.pur;$('purcl').hidden=S.pur!='custom';$('purc').value=S.purc;{const b=baseImp();$('bfe').value=S.bfe??'';$('bsi').value=S.bsi??'';$('bfe').placeholder='about '+f(b.auto.fe);$('bsi').placeholder='about '+f(b.auto.si)}
+ const m=baseMat(),p=purity(),imp=p==null?0:Math.max(0,100-p);
+ $('imp').innerHTML=p==null?'<span>Enter the purity</span>':`<span>Al ${p}%</span><span>Impurities ${f(imp)}%</span><span>Fe ${f(m.comp.Fe)}%</span><span>Si ${f(m.comp.Si)}%</span><span>Other ${f(m.comp.Oth)}%</span>`}
+
+/* ---------- step 2 ---------- */
+function parseQuick(s){s=s.replace(/[–—]/g,'-').trim();if(!s)return{err:'Type an alloy first, for example Al-4Cu-0.5Mg.'};
+ let body=s.replace(/^\s*al(?![a-z])/i,'').replace(/^[\s-]+/,'');
+ body=body.replace(/[A-Za-z]+/g,w=>w.length<=2?w[0].toUpperCase()+w.slice(1).toLowerCase():w);
+ const out={},miss=[],bad=[],junk=[];
+ body.split(/[-\s,;+/]+/).filter(Boolean).forEach(tok=>{const re=/(\d+(?:\.\d+)?)?([A-Z][a-z]?)(\d+(?:\.\d+)?)?/g;let m,used=0;
+  while((m=re.exec(tok))){if(!m[0]){re.lastIndex++;continue}used+=m[0].length;const e=m[2],v=m[1]??m[3];
+   if(e=='Al')continue;if(!ROLE[e]){bad.push(e);continue}if(v==null){if(!miss.includes(e))miss.push(e)}else out[e]=+v}
+  if(used<tok.length)junk.push(tok)});
+ if(junk.length)return{err:`Could not read "${junk.join('", "')}". Write each element with its %, e.g. Al-4Cu-0.5Mg-1Zn or AlSi7Mg0.3Zn1.`};
+ if(bad.length)return{err:`${bad.join(', ')} ${bad.length>1?'are not elements':'is not an element'} used in aluminium alloys here. Check the spelling (element symbols, e.g. Zn, Mg, Cu).`};
+ if(!Object.keys(out).length&&!miss.length)return{err:'Could not read that. Try Al-4Cu-0.5Mg or AlSi7Mg0.3.'};
+ return{out,miss}}
+let NEED=[];
+function setAlloy(n){S.alloy=n;if(!SPEC[n])return;const sp=parse(SPEC[n]);S.sel=Object.keys(sp);S.tgt={};
+ S.sel.forEach(e=>{const[a,b]=sp[e].split('-'),A=num(a),B=num(b);S.tgt[e]={t:A!=null&&B!=null?+((A+B)/2).toFixed(3):'',min:a||'',max:b||''}})}
+const PT_LN=',,,Ce,Pr,Nd,Pm,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu,';
+const EL_SYM='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn'.split(' ');
+const EL_MASS='1.008 4.003 6.94 9.012 10.81 12.01 14.01 16.00 19.00 20.18 22.99 24.31 26.98 28.09 30.97 32.06 35.45 39.95 39.10 40.08 44.96 47.87 50.94 52.00 54.94 55.85 58.93 58.69 63.55 65.38 69.72 72.63 74.92 78.97 79.90 83.80 85.47 87.62 88.91 91.22 92.91 95.95 (98) 101.1 102.9 106.4 107.9 112.4 114.8 118.7 121.8 127.6 126.9 131.3 132.9 137.3 138.9 140.1 140.9 144.2 (145) 150.4 152.0 157.3 158.9 162.5 164.9 167.3 168.9 173.0 175.0 178.5 180.9 183.8 186.2 190.2 192.2 195.1 197.0 200.6 204.4 207.2 209.0 (209) (210) (222)'.split(' ');
+const EL_NAME='Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminium Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Scandium Titanium Vanadium Chromium Manganese Iron Cobalt Nickel Copper Zinc Gallium Germanium Arsenic Selenium Bromine Krypton Rubidium Strontium Yttrium Zirconium Niobium Molybdenum Technetium Ruthenium Rhodium Palladium Silver Cadmium Indium Tin Antimony Tellurium Iodine Xenon Caesium Barium Lanthanum Cerium Praseodymium Neodymium Promethium Samarium Europium Gadolinium Terbium Dysprosium Holmium Erbium Thulium Ytterbium Lutetium Hafnium Tantalum Tungsten Rhenium Osmium Iridium Platinum Gold Mercury Thallium Lead Bismuth Polonium Astatine Radon'.split(' ');
+const CATS={alk:['Alkali metal','#b4588c','Li Na K Rb Cs'],ae:['Alkaline earth metal','#8a63b8','Be Mg Ca Sr Ba'],tm:['Transition metal','#3f7cc4','Sc Ti V Cr Mn Fe Co Ni Cu Zn Y Zr Nb Mo Tc Ru Rh Pd Ag Cd Hf Ta W Re Os Ir Pt Au Hg'],
+ pt:['Post-transition metal','#2f9a9a','Al Ga In Sn Tl Pb Bi Po'],md:['Metalloid','#8f8a2e','B Si Ge As Sb Te'],nm:['Reactive nonmetal','#5e8f4a','H C N O P S Se'],
+ hal:['Halogen','#c4803a','F Cl Br I At'],ng:['Noble gas','#5866c0','He Ne Ar Kr Xe Rn'],ln:['Lanthanide','#a06a52','La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu']};
+const CATOF={};Object.entries(CATS).forEach(([k,v])=>v[2].split(' ').forEach(s=>CATOF[s]=k));
+const GROUPS=[[1,1,'Alkali metals'],[2,2,'Alkaline earth'],[3,12,'Transition metals'],[13,13,'Boron group'],[14,14,'Carbon group'],[15,15,'Nitrogen group'],[16,16,'Oxygen group'],[17,17,'Halogens'],[18,18,'Noble gases']];
 const PT=['H,,,,,,,,,,,,,,,,,He','Li,Be,,,,,,,,,,,B,C,N,O,F,Ne','Na,Mg,,,,,,,,,,,Al,Si,P,S,Cl,Ar','K,Ca,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Ga,Ge,As,Se,Br,Kr','Rb,Sr,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,In,Sn,Sb,Te,I,Xe','Cs,Ba,La,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Tl,Pb,Bi,Po,At,Rn'];
-function renderPT(){$('pt').innerHTML=PT.map(r=>r.split(',').map(s=>{if(!s)return'<span></span>';
- if(s=='Al')return'<button class="al" title="Aluminium, the base metal" disabled>Al</button>';
- if(!CAN.has(s)||!ROLE[s])return`<button class="off" disabled aria-label="${s}, not controlled">${s}</button>`;
- const on=S.sel.includes(s);return`<button class="${on?'on':'can'}" data-pt="${s}" aria-pressed="${on}" title="${esc(ROLE[s])}">${s}</button>`}).join('')).join('')}
-function renderRng(){
- $('rngb').innerHTML=S.sel.map(e=>{const r=S.rng[e]||{};return`<tr><td><b>${e}</b></td>
-  <td><input type="number" step="any" min="0" data-r="${e}" data-k="min" value="${esc(r.min)}" placeholder="0" aria-label="${e} min %"></td>
-  <td><input type="number" step="any" min="0" data-r="${e}" data-k="max" value="${esc(r.max)}" aria-label="${e} max %"></td>
-  <td class="role">${esc(ROLE[e])}</td><td><button class="x" data-unsel="${e}" aria-label="Remove ${e}">×</button></td></tr>`}).join('');
- flagRng();$('noel').textContent=S.sel.length?'':'No elements chosen yet. Tap an element above, or start from a standard alloy.'}
-function used(){const s=new Set(S.sel);S.mats.forEach(m=>Object.entries(comp(m)).forEach(([e,v])=>{if(v>0)s.add(e)}));return ELS.filter(e=>s.has(e))}
-function flagRng(){document.querySelectorAll('#rngb tr').forEach(tr=>{const e=tr.querySelector('[data-r]')?.dataset.r;if(!e)return;const bad=lim(e).sw;tr.classList.toggle('cau',bad);tr.querySelector('.role').classList.toggle('cau',bad);tr.querySelector('.role').textContent=bad?'Min is above max: it will be read as '+f(lim(e).mn)+' to '+f(lim(e).mx):ROLE[e]})}
-function renderRec(){$('recb').innerHTML=used().map(e=>`<tr><td><b>${e}</b></td>${[0,1].map(k=>`<td><input type="number" min="0" max="100" step="any" data-rec="${e}" data-k="${k}" value="${S.rec[e][k]}" style="width:96px" aria-label="${e} recovery"></td>`).join('')}</tr>`).join('')}
+function ptCell(s){const z=EL_SYM.indexOf(s)+1,m=EL_MASS[z-1],nm=EL_NAME[z-1],c=CATS[CATOF[s]],inner=`<small class="z">${z}</small><b>${s}</b><small class="ms">${m}</small>`,st=`style="--c:${c[1]}"`,tip=`${nm} · Z ${z} · ${m} u · ${c[0]}`;
+ if(s=='Al')return`<button class="al" ${st} title="${tip} · the base metal" disabled>${inner}</button>`;
+ if(!ROLE[s])return`<button class="off" ${st} disabled title="${tip} · not used in aluminium alloys">${inner}</button>`;
+ const on=S.sel.includes(s),imp=!CAN.has(s)||/^Unwanted/.test(ROLE[s]);
+ return`<button class="${on?'on':imp?'imp':'can'}" ${st} data-pt="${s}" aria-pressed="${on}" aria-label="${nm}" title="${tip} · ${esc(ROLE[s])}${imp?' (set a max limit)':''}">${inner}</button>`}
+function renderPT(){
+ const head=Array.from({length:18},(_,i)=>`<span class="gn">${i+1}</span>`).join('')+GROUPS.map(([a,b,n])=>`<span class="gname" style="grid-column:${a}/${b+1}">${n}</span>`).join('');
+ const rows=PT.map(r=>r.split(',').map(s=>s?ptCell(s):'<span></span>').join('')).join('');
+ const ln=`<span class="lnlab" style="grid-column:1/4">Lanthanides →</span>`+PT_LN.split(',').slice(3).map(s=>s?ptCell(s):'<span></span>').join('');
+ $('pt').innerHTML=head+rows+'<span class="gap" style="grid-column:1/-1"></span>'+ln;
+ $('ptcat').innerHTML=Object.values(CATS).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}
+function renderTgt(){$('tgb').innerHTML=S.sel.map(e=>{const r=S.tgt[e]||blank(),nd=NEED.includes(e)&&r.t===''&&r.min===''&&r.max==='';return`<tr data-row="${e}" class="${nd?'need':''}"><td><b>${e}</b></td>
+ ${['t','min','max'].map(k=>`<td><input type="number" step="any" min="0" data-r="${e}" data-k="${k}" value="${esc(r[k])}" placeholder="${k=='t'?'e.g. 4':k=='min'?'none':'none'}" aria-label="${e} ${k=='t'?'target':k} %"></td>`).join('')}
+ <td class="role">${esc(ROLE[e])}</td><td><button class="x" data-unsel="${e}" aria-label="Remove ${e}">×</button></td></tr>`}).join('');
+ flagTgt();$('noel').textContent=S.sel.length?'':'No elements chosen yet.'}
+function flagTgt(){document.querySelectorAll('#tgb tr').forEach(tr=>{const e=tr.dataset.row,l=lim(e),bad=l.sw,empty=l.t==null&&l.mn==null&&l.mx==null;tr.classList.toggle('cau',bad);tr.querySelectorAll('input').forEach(i=>i.classList.toggle('need',empty));const c=tr.querySelector('.role');c.classList.toggle('cau',bad||empty);c.textContent=bad?`Min is above max: read as ${f(l.mn)} to ${f(l.mx)}`:empty?`Enter a target, or a max for an impurity`:ROLE[e]})}
+function renderAlloy(){const sel=S.sel,opt=n=>`<option ${S.alloy==n?'selected':''}>${esc(n)}</option>`;let html,count=0,all=0;
+ const MIN_=['Ti','Sr','B','Na','Sb','Be','Ca','Zr','V','Sc','P'],core=sel.filter(e=>!MIN_.includes(e)),want=core;
+ if(!want.length){html=ALLOYS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([n])=>{count++;return opt(n)}).join('')}</optgroup>`).join('');all=count}
+ else{const best=[],near=[];ALLOYS.forEach(([g,l])=>l.forEach(([n,s])=>{all++;const sp=parse(s);if(!want.every(e=>e in sp))return;
+   const maj=Object.keys(sp).filter(e=>!MIN_.includes(e)&&num(sp[e].split('-')[0])!=null);if(!want.every(e=>maj.includes(e))&&n!=S.alloy)return;
+   const extra=maj.filter(e=>!want.includes(e)).length;(extra==0?best:near).push([extra,n])}));
+  best.sort((a,b)=>a[1].localeCompare(b[1]));near.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));count=best.length+near.length;
+  html=(best.length?`<optgroup label="Alloyed with ${esc(want.join(', '))} only">${best.map(x=>opt(x[1])).join('')}</optgroup>`:'')+(near.length?`<optgroup label="Alloyed with ${esc(want.join(', '))} and more">${near.map(x=>opt(x[1])).join('')}</optgroup>`:'')}
+ $('alloy').innerHTML=`<option value="">${count?'Choose…':'No standard alloy uses these elements'}</option>`+html;
+ $('alab').textContent=want.length?`Standard alloys with your elements (${count} of ${all})`:'Standard alloy'}
 
-/* ---------- step 2 render ---------- */
+/* ---------- step 3 ---------- */
+function brings(m){return Object.entries(comp(m)).filter(([e,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([e,v])=>`<span>${e} ${+v.toFixed(3)}%</span>`).join('')}
+function anal(m,i,list){const c=comp(m),shown=[...new Set([...S.sel,...Object.keys(c).filter(e=>c[e]&&ROLE[e])])];
+ return`<details class="an"><summary>Analysis${m.c?' (edited)':''}</summary><div class="chips">${shown.map(e=>`<label>${e}<input type="number" step="any" min="0" data-c="${i}" data-l="${list}" data-e="${e}" value="${+(c[e]||0).toFixed(4)}"></label>`).join('')}</div>${m.c?`<button data-rc="${i}" data-l="${list}" style="min-height:36px;padding:4px 10px;font-size:14px">Back to nominal</button>`:''}</details>`}
 function renderMats(){
- $('matb').innerHTML=S.mats.map((m,i)=>{const c=comp(m),shown=[...new Set([...S.sel,...Object.keys(c).filter(e=>c[e])])];
-  return`<tr><td><b>${esc(m.n)}</b> <span class="tag">· ${TYPES[typ(m)]}</span>
-   <details class="an"><summary>Analysis${m.c?' (edited)':''}</summary><div class="chips">${shown.map(e=>`<label>${e}<input type="number" step="any" min="0" data-c="${i}" data-e="${e}" value="${+(c[e]||0).toFixed(4)}"></label>`).join('')}</div>
-   ${m.c?`<button data-rc="${i}" style="min-height:36px;padding:4px 10px;font-size:14px">Back to nominal</button>`:''}</details></td>
-   <td class="num"><input class="q" type="number" min="0" step="any" data-q="${i}" value="${esc(m.q)}" placeholder="as needed" aria-label="kg of ${esc(m.n)} available"></td>
-   <td><label class="ck"><input type="checkbox" data-all="${i}" ${m.all&&num(m.q)!=null?'checked':''} ${num(m.q)==null?'disabled title="Enter a quantity first"':''}>use all</label></td>
-   <td><button class="x" data-del="${i}" aria-label="Remove ${esc(m.n)}">×</button></td></tr>`}).join('')}
+ $('matb').innerHTML=S.mats.length?S.mats.map((m,i)=>`<tr><td><b>${esc(m.n)}</b> <span class="tag">· ${TYPES[typ(m)]||''}</span><div class="brings">${brings(m)}</div>${m.why?`<div class="why">${esc(m.why)}</div>`:''}${purpose(m.n).some(e=>S.sel.includes(e))?'':'<div class="tag">Not used for this composition.</div>'}${anal(m,i,'mats')}</td><td class="num"><input class="q" type="number" min="0" step="any" data-mq="${i}" value="${esc(m.q??'')}" placeholder="enough" aria-label="How much ${esc(m.n)} you have"></td><td style="width:60px"><button class="x" data-del="${i}" data-l="mats" aria-label="Remove ${esc(m.n)}">×</button></td></tr>`).join('')
+  :'<tr><td colspan="3"><div class="empty">None selected yet. Tick them above.</div></td></tr>';
+ $('scrb').innerHTML=S.scrap.map((m,i)=>`<tr><td><b>${esc(m.n)}</b> <span class="tag">· ${TYPES[typ(m)]||''}</span><div class="brings">${brings(m)}</div>${anal(m,i,'scrap')}</td>
+  <td class="num"><input class="q" type="number" min="0" step="any" data-q="${i}" value="${esc(m.q)}" placeholder="as needed" aria-label="Available ${esc(m.n)}"></td>
+  <td><label class="ck"><input type="checkbox" data-all="${i}" ${m.all&&num(m.q)!=null?'checked':''} ${num(m.q)==null?'disabled title="Enter a quantity first"':''}>use all</label></td>
+  <td><button class="x" data-del="${i}" data-l="scrap" aria-label="Remove ${esc(m.n)}">×</button></td></tr>`).join('');
+ document.querySelectorAll('.u').forEach(u=>u.textContent=kgU()?'kg':'g')}
+function renderSrcs(){const act=document.activeElement,keep=act&&act.dataset&&act.dataset.src;
+ const ne=needEls();
+ $('srcs').innerHTML=ne.length?ne.map(e=>{const l=lim(e),o=srcOpts(e),have=o.filter(hasMat).concat(S.mats.filter(m=>!o.includes(m.n)&&(comp(m)[e]||0)>=5).map(m=>m.n)),r=recFor(e);
+  return`<div class="src ${have.length?'':'miss'}" id="src-${e}"><div class="sh"><b>${e}</b><span class="n">${f(l.t??l.mn)}% needed</span>${have.length?`<span class="pill ok">✓ ${have.length==1?esc(have[0]):have.length+' sources'}</span>`:`<span class="ask">Tick at least one you have.</span>`}</div>
+  <div class="opts">${o.map(n=>`<label class="op"><input type="checkbox" data-src="${esc(n)}" ${hasMat(n)?'checked':''}><span><b>${esc(n)}</b>${n==r?'<em>Recommended</em>':''}<small>${Object.entries(LIBF[n].comp).filter(([k,v])=>v>=1).map(([k,v])=>k+' '+v+'%').join(', ')}${WHY[n]?' · '+esc(WHY[n]):''}</small></span></label>`).join('')}</div></div>`}).join('')
+  :'<div class="empty">Set targets in step 2 and the sources for each element will appear here.</div>';
+ if(keep){const i=document.querySelector(`[data-src="${CSS.escape(keep)}"]`);if(i)i.focus()}}
+function suggest(){const ne=needEls();if(!ne.length){$('sfeed').innerHTML='<div class="feed err">Set a target or minimum for at least one element in step 2 first.</div>';return}
+ const added=[];ne.forEach(e=>{const o=srcOpts(e);if(o.some(hasMat)||S.mats.some(m=>(comp(m)[e]||0)>=5))return;const r=recFor(e);if(r&&!hasMat(r)){addMat(r);added.push(r)}});
+ $('sfeed').innerHTML=added.length?`<div class="feed ok">Ticked ${added.map(esc).join(', ')}. Untick any you don't have.</div>`:'<div class="feed ok">Every element already has a source.</div>';
+ renderMats();renderRec();save();calc()}
 
-/* ---------- step 3 render ---------- */
-function hint(e,low){const src=S.mats.filter(m=>(comp(m)[e]||0)>5).map(m=>m.n);
- const lib=Object.entries(LIBF).filter(([n,m])=>['master','add'].includes(m.type)&&(m.comp[e]||0)>5).map(([n])=>n);
- if(low)return`${e} is too low: ${src.length?'allow more '+src.join(' or '):'add '+(lib.slice(0,2).join(' or ')||'a material rich in '+e)}.`;
- return`${e} is too high: add a purer base (e.g. P1020) to dilute, or limit the material that brings in ${e}.`}
-function renderRes(){
- if(!R){return}
- if(R.err){$('msg').innerHTML=`<div class="msg err">${esc(R.err)}</div>`;$('tot').innerHTML='';$('mixb').innerHTML='';$('compb').innerHTML='';$('others').textContent='';return}
- const kg=R.kg,tot=kg.reduce((a,b)=>a+b,0),ch=chem(kg);
- const bad=S.sel.map(e=>{const{mn,mx}=lim(e),v=ch[e];return mn!=null&&v<mn-1e-6?[e,1]:mx!=null&&v>mx+1e-6?[e,0]:null}).filter(Boolean);
- const sw=S.sel.filter(e=>lim(e).sw),near=bad.length?[]:S.sel.filter(e=>isNear(e,ch[e]));
- $('msg').innerHTML=(sw.length?`<div class="msg cau">Min was above max for ${sw.join(', ')}, so the range was read the other way round (${sw.map(e=>e+' '+f(lim(e).mn)+'–'+f(lim(e).mx)).join(', ')}). Correct it in step 1 if that is wrong.</div>`:'')+(bad.length?`<div class="msg err"><b>These materials cannot make this melt.</b> The table below is only the nearest possible mix, not a usable charge.<ul>${bad.map(([e,l])=>`<li>${diagnose(e,l)}</li>`).join('')}</ul></div>`:near.length?`<div class="msg cau">All ${S.sel.length} chosen elements are in range, but ${near.join(', ')} ${near.length>1?'are':'is'} close to a limit. Check the first spectro result before pouring.</div>`:`<div class="msg ok">Done. All ${S.sel.length} chosen elements land inside your ranges.</div>`);
- $('tot').innerHTML=[[tot.toFixed(1)+' kg','total charge'],[(tot*(num(S.Y)||100)/100).toFixed(1)+' kg','melt after dross'],[S.mats.filter((m,i)=>kg[i]>0.005).length,'materials used']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
- $('mixb').innerHTML=Object.entries(TYPES).map(([t,tn])=>{const ids=S.mats.map((m,i)=>i).filter(i=>typ(S.mats[i])==t&&kg[i]>0.005);if(!ids.length)return'';
-  return`<tr class="grp"><td colspan="5">${tn}</td></tr>`+ids.map(i=>{const m=S.mats[i],k=kg[i],p=k/tot*100,q=num(m.q);
-   return`<tr><td>${esc(m.n)}</td><td class="num"><span class="kgv">${k<1?k.toFixed(2):k.toFixed(1)}</span></td><td style="width:26%"><div class="mbar"><i style="width:${p.toFixed(1)}%"></i></div></td><td class="num">${p.toFixed(2)}</td><td class="num">${q==null?'–':(q-k).toFixed(1)}</td></tr>`}).join('')}).join('')||'<tr><td colspan="5">Nothing to charge.</td></tr>';
- $('compb').innerHTML=S.sel.map(e=>{const{mn,mx}=lim(e),v=ch[e];
-  const st=mn!=null&&v<mn-1e-6?'Low':mx!=null&&v>mx+1e-6?'High':'',nr=!st&&isNear(e,v),cl=st?'err':nr?'cau':'ok';
-  let a=Math.min(mn??0,v),z=Math.max(mx??v,v,mn??v);const pad=(z-a)*0.15||Math.max(z*0.2,0.01);a=Math.max(0,a-pad);z+=pad;
-  const P=x=>((x-a)/(z-a)*100).toFixed(1),bl=mn??0,bh=mx??z;
-  const rg=mn!=null&&mx!=null?`${f(mn)}–${f(mx)}`:mx!=null?`≤ ${f(mx)}`:mn!=null?`≥ ${f(mn)}`:'–';
-  return`<tr><td><b>${e}</b></td><td class="num"><b>${f(v)}</b></td><td style="width:32%"><div class="trk"><span class="band" style="left:${P(bl)}%;width:${(P(bh)-P(bl)).toFixed(1)}%"></span><span class="dot ${cl}" style="left:${P(v)}%"></span></div></td><td class="num">${rg}</td><td><span class="pill ${cl}">${st||(nr?'Near limit':'OK')}</span></td></tr>`}).join('')
-  +`<tr><td><b>Al</b></td><td class="num"><b>${f(100-ELS.reduce((s,e)=>s+ch[e],0))}</b></td><td colspan="3" class="note">balance</td></tr>`;
+/* ---------- step 4 ---------- */
+function used(){const s=new Set(S.sel);L().forEach(m=>Object.entries(comp(m)).forEach(([e,v])=>{if(v>0&&ROLE[e])s.add(e)}));return ELS.filter(e=>s.has(e))}
+function renderRec(){$('recb').innerHTML=used().map(e=>`<tr><td><b>${e}</b></td>${[0,1].map(k=>`<td><input type="number" min="0" max="100" step="any" data-rec="${e}" data-k="${k}" value="${S.rec[e][k]}" style="width:96px" aria-label="${e} recovery"></td>`).join('')}</tr>`).join('')}
+function renderCW(){document.querySelectorAll('input[name=cw]').forEach(r=>r.checked=r.value==S.cw);$('wv').value=S.wv;$('unit').value=S.unit;$('prac').checked=S.prac;$('pracd').hidden=!S.prac;$('Y').value=S.Y}
+function renderRes(){if(!R)return;const clear=()=>{['tot','mixb','compb','work','psum'].forEach(id=>$(id).innerHTML='');$('others').textContent='';$('balnote').textContent=''};
+ if(R.errs){$('msg').innerHTML=`<div class="msg err">Fix ${R.errs.length>1?'these':'this'} first:<ul>${R.errs.map(x=>`<li>${x.html||esc(x)}</li>`).join('')}</ul></div>`;clear();return}
+ const{g,C,W}=R,Lm=L(),tot=g.reduce((a,b)=>a+b,0),ch=chem(g);
+ const st=S.sel.map(e=>[e,...stat(e,ch[e])]),bad=st.filter(x=>x[1]=='err'),near=st.filter(x=>x[1]=='cau'),sw=S.sel.filter(e=>lim(e).sw);
+ $('msg').innerHTML=(sw.length?`<div class="msg cau">Min above max for ${sw.join(', ')}; the range was swapped.</div>`:'')+
+  (R.stock?stockMsg():'')+(R.stock?'':bad.length?`<div class="msg err">This composition can't be reached with the selected materials. Below is the nearest mix; don't use it as a charge.<ul>${bad.map(([e,c,t])=>`<li>${diagnose(e,t=='Low')}</li>`).join('')}</ul></div>`
+  :near.length?`<div class="msg cau">In spec, but ${near.map(x=>x[0]).join(', ')} ${near.length>1?'are':'is'} close to a limit. Weigh carefully and check the first casting.</div>`
+  :`<div class="msg ok">All elements on target. Weigh out the materials below for ${fw(W)} of ${esc(label())}.</div>`);
+ const adds=Lm.reduce((a,m,i)=>a+(m.base?0:g[i]),0);
+ $('tot').innerHTML=[[fw(W),'casting weight'],[fw(tot),S.prac?'total charge (with melt loss)':'total to weigh out'],[fw(adds),'master alloys']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const grp=[['Base metal',i=>Lm[i].base],['Master alloys',i=>isAdd(Lm[i])],['Scrap, returns and ingot',i=>Lm[i].scr]];
+ let fine=false;
+ $('mixb').innerHTML=grp.map(([gn,fn])=>{const ids=Lm.map((m,i)=>i).filter(i=>fn(i)&&g[i]>0.0005);if(!ids.length)return'';
+  return`<tr class="grp"><td colspan="5">${gn}</td></tr>`+ids.map(i=>{const m=Lm[i],p=g[i]/tot*100;if(g[i]<1)fine=true;
+   return`<tr><td>${esc(m.n)}${g[i]<1?' <span class="pill cau">fine balance</span>':''}</td><td class="num"><span class="kgv">${fw(g[i])}</span></td><td style="width:24%"><div class="mbar"><i style="width:${p.toFixed(1)}%"></i></div></td><td class="num">${p.toFixed(2)}</td><td>${sens(i,g,ch,tot)}</td></tr>`}).join('')}).join('')
+  +`<tr class="sum"><td>Total</td><td class="num">${fw(tot)}</td><td colspan="3">${Math.abs(tot-C)<0.01?`<span class="pill ok">✓ ${S.prac?'= casting ÷ yield':'= casting weight'}</span>`:`<span class="pill err">≠ ${fw(C)}</span>`}</td></tr>`;
+ $('balnote').textContent=fine?'"Fine balance" items are under 1 g: weigh to 0.001 g. Others: weigh to 0.01 g.':'Weigh to 0.01 g.';
+ $('compb').innerHTML=st.map(([e,cl,lab])=>{const l=lim(e),v=ch[e];
+  let a=Math.min(l.mn??l.t??0,v),z=Math.max(l.mx??l.t??v,v);const pad=Math.max((z-a)*0.2,z*0.2,0.01);a=Math.max(0,a-pad);z+=pad;
+  const P=x=>Math.min(100,Math.max(0,(x-a)/(z-a)*100)).toFixed(1);let band='';
+  if(l.mn!=null||l.mx!=null){const bl=l.mn??0,bh=l.mx??z;band=`<span class="band" style="left:${P(bl)}%;width:${(P(bh)-P(bl)).toFixed(1)}%"></span>`}
+  else if(l.t!=null){const tol=Math.max(0.002,l.t*0.005);band=`<span class="band" style="left:${P(l.t-tol)}%;width:${Math.max(1.5,P(l.t+tol)-P(l.t-tol)).toFixed(1)}%"></span>`}
+  const rg=l.t!=null&&l.mn==null&&l.mx==null?f(l.t):l.mn!=null&&l.mx!=null?`${f(l.mn)}–${f(l.mx)}`:l.mx!=null?`≤ ${f(l.mx)}`:l.mn!=null?`≥ ${f(l.mn)}`:'–';
+  return`<tr><td><b>${e}</b></td><td class="num"><b>${f(v)}</b></td><td style="width:30%"><div class="trk">${band}<span class="dot ${cl}" style="left:${P(v)}%"></span></div></td><td class="num">${rg}</td><td><span class="pill ${cl}">${lab}</span></td></tr>`}).join('')
+  +`<tr><td><b>Al</b></td><td class="num"><b>${f(100-ELS.reduce((s,e)=>s+ch[e],0)-ch.Oth)}</b></td><td colspan="3" class="note">balance</td></tr>`;
  const oth=ELS.filter(e=>!S.sel.includes(e)&&ch[e]>=0.001);
- $('others').textContent=oth.length?'Other elements your materials bring in (you set no limit for these, so they are not checked): '+oth.map(e=>`${e} ${f(ch[e])}`).join(', '):'';
- window._txt=[`Charge for ${S.W} kg melt`+(S.alloy?` (${S.alloy})`:''),...S.mats.map((m,i)=>kg[i]>0.005?`${m.n}: ${kg[i].toFixed(2)} kg`:'').filter(Boolean),`Total charge: ${tot.toFixed(1)} kg`,'','Predicted final %',...S.sel.map(e=>`${e}: ${f(ch[e])}`),`Al: balance`].join('\n')}
+ $('others').textContent=(oth.length?'Also present, not limited: '+oth.map(e=>`${e} ${f(ch[e])}`).join(', ')+'. ':'')+(ch.Oth>=0.001?`Other impurities ${f(ch.Oth)}%.`:'');
+ renderWork(g,ch,C,W,tot);
+ renderOrder(g);
+ $('psum').innerHTML=`<b>${esc(label())}</b> · casting weight ${fw(W)} · base metal aluminium ${purity()}%${S.prac?` · melt yield ${S.Y}%`:' · ideal mass balance'} · ${new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}`;
+ window._txt=()=>[`Architect Al: ${label()}, ${fw(W)} casting`,`Base metal: aluminium ${purity()}%`,'',...Lm.map((m,i)=>g[i]>0.0005?`${m.n}: ${fw(g[i])}`:'').filter(Boolean),`Total: ${fw(tot)}`,'','Predicted %',...S.sel.map(e=>`${e}: ${f(ch[e])}`),'Al: balance'].join('\n')}
+function stockMsg(){const s=R.stock,W=R.W,Lm=L();
+ const opt2=s.short.map(x=>`<li>${esc(x.m.n)}: need ${fw(x.need)}, have ${fw(x.have)}, ${fw(x.need-x.have)} short</li>`).join('');
+ const alt=[...new Set(s.short.filter(x=>!x.m.base).flatMap(x=>purpose(x.m.n).filter(e=>S.sel.includes(e)).flatMap(e=>srcOpts(e).filter(n=>n!=x.m.n&&!hasMat(n)).slice(0,3).map(n=>`<button class="mini" data-pick="${esc(n)}" data-e="${e}">${esc(n)}</button>`))))].join('');
+ const ideal=Lm.map((m,i)=>s.ideal.g[i]>0.0005?`${esc(m.n)} ${fw(s.ideal.g[i])}`:'').filter(Boolean).join(' · ');
+ const mx=s.maxW>0.05&&s.maxG?Lm.map((m,i)=>s.maxG.g[i]>0.0005?`${esc(m.n)} ${fw(s.maxG.g[i])}`:'').filter(Boolean).join(' · '):'';
+ return`<div class="msg cau">Not enough material for ${fw(W)} of ${esc(label())}. ${s.avail!=null?`You have ${fw(s.avail)} against ${fw(R.C)} needed. `:''}${s.short.map(x=>esc(x.m.n)).join(', ')} ${s.short.length>1?'run':'runs'} out first, so the result below is the nearest composition and not equal to your target.
+  <details class="poss"><summary>Show what is possible</summary><ol>
+  ${s.maxW>0.05?`<li>Cast up to ${fw(s.maxW)} at the exact composition.<div class="note">${mx}</div><button class="mini" data-setw="${s.maxW}">Use ${fw(s.maxW)}</button></li>`:`<li>A smaller casting won't help: one material is missing entirely.</li>`}
+  <li>Keep ${fw(W)} by getting more:<ul>${opt2}</ul><div class="note">Full charge: ${ideal}</div></li>
+  ${alt?`<li>Or tick another master alloy for the short element:<div>${alt}</div></li>`:''}
+  <li>Or accept the off-target composition shown below.</li></ol></details></div>`}
+function renderWork(g,ch,C,W,tot){const Lm=L(),ids=Lm.map((m,i)=>i).filter(i=>g[i]>0.0005),pct=(m,e)=>comp(m)[e]||0,
+  con=(i,e)=>g[i]*pct(Lm[i],e)/100*rf(e,Lm[i]);
+ const steps=[];
+ steps.push(`<li>Casting weight W = ${fw(W)}${S.prac?`; charge = W ÷ yield = ${fw(W)} ÷ ${(Yf()).toFixed(3)} = <b>${fw(C)}</b>`:', ideal mass balance, so charge = W'}.</li>`);
+ S.sel.forEach(e=>{const l=lim(e);if(l.aim==null)return;const need=l.aim/100*W,src=ids.filter(i=>con(i,e)>0.0005);
+  steps.push(`<li>${e} needed = ${f(l.aim)}% × ${fw(W)} = <b>${fw(need)}</b>${src.length?`<ul>${src.map(i=>{const m=Lm[i],r=rf(e,m);return`<li>${esc(m.n)}: ${fw(g[i])} × ${+pct(m,e).toFixed(4)}% ${e}${r<1?` × ${Math.round(r*100)}% recovery`:''} = ${fw(con(i,e))}</li>`}).join('')}</ul>`:''}</li>`)});
+ const bi=Lm.findIndex(m=>m.base),adds=tot-g[bi];
+ steps.push(`<li>Base metal = ${fw(tot)} − ${fw(adds)} of master alloys = <b>${fw(g[bi])}</b> of aluminium ${purity()}%</li>`);
+ steps.push(`<li>Total = ${ids.map(i=>fw(g[i])).join(' + ')} = <b>${fw(tot)}</b> ${Math.abs(tot-C)<0.01?'✓':''}</li>`);
+ const head=S.sel.map(e=>`<th class="num">${e}, g</th>`).join('');
+ const rows=ids.map(i=>`<tr><td>${esc(Lm[i].n)}</td><td class="num">${fw(g[i])}</td>${S.sel.map(e=>{const c=con(i,e);return`<td class="num">${c>0.00005?(kgU()?(c/1000).toFixed(5):c.toFixed(3)):'–'}</td>`}).join('')}</tr>`).join('');
+ const sums=S.sel.map(e=>ids.reduce((a,i)=>a+con(i,e),0));
+ $('work').innerHTML=`<details class="workd" ${WOPEN?'open':''}><summary>Show working</summary><ol>${steps.join('')}</ol>
+  <div class="scroll"><table class="mx"><thead><tr><th>Material</th><th class="num">Weight</th>${head}</tr></thead><tbody>${rows}
+  <tr class="sum"><td>Total in casting</td><td class="num">${fw(tot)}</td>${sums.map(s=>`<td class="num">${kgU()?(s/1000).toFixed(5):s.toFixed(3)}</td>`).join('')}</tr>
+  <tr><td>Final, wt%</td><td></td>${S.sel.map(e=>`<td class="num"><b>${f(ch[e])}</b></td>`).join('')}</tr></tbody></table></div>
+  <p class="note">Final wt% = element mass in the casting ÷ casting weight × 100. Confirm the first casting by spectrometer.</p></details>`;
+ $('work').querySelector('details').addEventListener('toggle',ev=>{WOPEN=ev.target.open})}
+let WOPEN=false;
+addEventListener('beforeprint',()=>{const d=document.querySelector('.workd');if(d){d.dataset.was=d.open?'1':'';d.open=true}});
+addEventListener('afterprint',()=>{const d=document.querySelector('.workd');if(d)d.open=!!d.dataset.was});
 
-function isNear(e,v){const{mn,mx}=lim(e);if(mn!=null&&mx!=null){const g=(mx-mn)*0.1;return v<mn+g||v>mx-g}return mx!=null&&v>mx*0.9}
-function calc(){R=solve();renderRes()}
-let tm;function later(){clearTimeout(tm);tm=setTimeout(calc,350)}
+function stockCheck(){if(!R||R.errs||R.hard)return;const Lm=L();if(!Lm.some(m=>qG(m)!=null))return;
+ const I=solve({noStock:true});if(I.errs||!I.hard)return;
+ const short=Lm.map((m,i)=>({m,need:I.g[i],have:qG(m)})).filter(x=>x.have!=null&&x.need>x.have+0.005);if(!short.length)return;
+ let lo=0,hi=R.W;for(let k=0;k<32;k++){const mid=(lo+hi)/2;if(mid<=0.01)break;const s=solve({W:mid,hardOnly:true});if(s.hard)lo=mid;else hi=mid}
+ const maxW=Math.floor(lo*10)/10,maxG=maxW>0?solve({W:maxW}):null;
+ const avail=Lm.every(m=>qG(m)!=null)?Lm.reduce((a,m)=>a+qG(m),0):null;
+ R.stock={short,maxW,maxG,ideal:I,avail}}
+function status(){const p=purity(),st={};
+ st[1]=p==null||p<90||p>100?['cau','Enter the purity']:['ok','Done'];
+ const empty=S.sel.filter(e=>{const l=lim(e);return l.t==null&&l.mn==null&&l.mx==null});
+ st[2]=!S.sel.length?['cau','Choose elements']:empty.length?['cau',`Enter a value for ${empty.join(', ')}`]:['ok',`${S.sel.length} element${S.sel.length>1?'s':''} set`];
+ const miss=needEls().filter(e=>!L().some(m=>!m.base&&(comp(m)[e]||0)>0));
+ st[3]=!needEls().length&&S.sel.length?['ok','Nothing to add']:!needEls().length?['cau','Set step 2 first']:miss.length?['cau',`Choose a source for ${miss.join(', ')}`]:['ok','Sources chosen'];
+ st[4]=S.cw=='own'&&!(num(S.wv)>0)?['cau','Enter your casting weight']:!R||R.errs?['cau','Complete the steps above']:R.stock?['cau','Not enough material']:!R.hard?['cau','Composition not reachable']:['ok','Ready to weigh out'];
+ const names={1:'Base metal',2:'Composition',3:'Master alloys',4:'Result'};
+ $('flowin').innerHTML=[1,2,3,4].map(n=>`<button class="${st[n][0]}" data-go="${n}"><i>${st[n][0]=='ok'?'✓':n}</i>${names[n]}<small>${esc(st[n][1])}</small></button>`).join('');
+ [1,2,3,4].forEach(n=>{const c=$('st'+n);c.className='stc '+st[n][0];c.textContent=(st[n][0]=='ok'?'✓ ':'')+st[n][1]});
+ $('purc').classList.toggle('need',S.pur=='custom'&&st[1][0]=='cau');$('wv').classList.toggle('need',S.cw=='own'&&!(num(S.wv)>0))}
+function tolOf(e,v){const l=lim(e);if(l.mn!=null&&l.mx!=null)return l.mx-l.mn;if(l.t!=null)return 2*Math.max(0.002,l.t*0.005);if(l.mx!=null)return Math.max(l.mx-v,l.mx*0.05);return null}
+function sens(i,g,ch,tot){const m=L()[i];let best=null;
+ S.sel.forEach(e=>{const d=0.1*(coef(m,e)-ch[e])/tot*(kgU()?1:1),tol=tolOf(e,ch[e]),fr=tol?Math.abs(d)/tol:0;if(!best||fr>best.fr||(fr==best.fr&&Math.abs(d)>Math.abs(best.d)))best={e,d,fr}});
+ if(!best||Math.abs(best.d)<5e-6)return'<span class="sv">negligible</span>';
+ const v=Math.abs(best.d),txt=`${best.e} ±${v<0.0001?'<0.0001':v<0.01?v.toFixed(4):v.toFixed(3)}`;
+ return`<span class="sv">${txt}</span>${best.fr>0.25?' <span class="pill cau">weigh carefully</span>':''}`}
+const REFINE=['AlTi5B1','AlTi3B1','AlB3','AlB4','AlB8','Boron salt KBF4','Titanium salt K2TiF6'];
+function stageOf(m){const t=typ(m);if(!isAdd(m))return'melt';if(REFINE.includes(m.n))return'refine';const p=purpose(m.n);
+ if(p.some(e=>['Sr','Na','Sb'].includes(e)))return'refine';if(p.some(e=>['Mg','Be','Li','Ca'].includes(e)))return'react';
+ if(p.some(e=>['Zn','Sn','Pb','Bi','In','Ga','Cd'].includes(e)))return'low';return'hi'}
+function renderOrder(g){const Lm=L(),ids=Lm.map((m,i)=>i).filter(i=>g[i]>0.0005),by={};
+ ids.forEach(i=>{const s=stageOf(Lm[i]);(by[s]=by[s]||[]).push(`${esc(Lm[i].n)} <b>${fw(g[i])}</b>`)});
+ const j=a=>a.join(', '),siM=ids.some(i=>/^Silicon metal|compact/.test(Lm[i].n));
+ const st=['Dry and preheat the charge, crucible and tools; coat steel tools to avoid Fe pick-up.'];
+ if(by.melt)st.push(`Melt ${j(by.melt)} and bring the melt to 720–750 °C.`);
+ if(by.hi)st.push(`At 740–780 °C add ${j(by.hi)}. Stir until dissolved${siM?'; silicon metal and compacts need 10–15 min':''}.`);
+ if(by.low)st.push(`Cool to 700–720 °C and add ${j(by.low)}; these melt low and are lost by evaporation if the melt is too hot.`);
+ if(by.react)st.push(`At 690–720 °C plunge ${j(by.react)} below the surface with a preheated bell, then skim.${ids.some(i=>purpose(Lm[i].n).includes('Be'))?' Add Be before Mg.':''}`);
+ st.push('Degas with argon or nitrogen (rotary degasser or lance) or degassing tablets, then skim the dross.');
+ if(by.refine)st.push(`Add ${j(by.refine)} after degassing and stir gently. Pour within 10–30 min: Sr needs about 10–15 min to act, and grain refiner fades after about 30 min.`);
+ st.push('Take a sample for spectrometer analysis and use Melt correction below if needed. Pour at the temperature for your alloy and mould, typically 680–760 °C.');
+ $('order').innerHTML=`<h3>Charging order</h3><ol>${st.map(s=>`<li>${s}</li>`).join('')}</ol><p class="note">Typical shop practice; follow your foundry's procedure where it differs.</p>`}
+function renderCorrIn(){const c=S.corr;$('cbw').value=c.bw??'';$('cbu').value=c.bu||'g';$('ccap').value=c.cap??'';$('ccap').closest('label').querySelector('.cu').textContent=c.bu||'g';
+ document.querySelectorAll('input[name=cmode]').forEach(r=>r.checked=r.value==(c.mode||'range'));
+ $('cmb').innerHTML=S.sel.map(e=>{const l=lim(e),rg=l.t!=null&&l.mn==null&&l.mx==null?f(l.t):l.mn!=null&&l.mx!=null?`${f(l.mn)}–${f(l.mx)}`:l.mx!=null?`≤ ${f(l.mx)}`:l.mn!=null?`≥ ${f(l.mn)}`:'–';
+  return`<tr><td><b>${e}</b></td><td class="num">${rg}</td><td><input type="number" min="0" step="any" data-cm="${e}" value="${esc(c.meas[e]??'')}" placeholder="on target" aria-label="Measured ${e}"></td></tr>`}).join('')||'<tr><td colspan="3" class="note">Set the target composition in step 2 first.</td></tr>'}
+function solveCorr(){const c=S.corr,u=c.bu=='kg'?1000:1,B=(num(c.bw)||0)*u,cap=num(c.cap)!=null?num(c.cap)*u:null;
+ if(!(B>0))return{err:'Enter the bath weight.'};if(!S.sel.length)return{err:'Set the target composition in step 2 first.'};
+ if(cap!=null&&cap<B)return{err:'The crucible capacity is smaller than the bath weight.'};
+ const meas={};S.sel.forEach(e=>{const v=num(c.meas[e]),l=lim(e);meas[e]=v??l.aim??l.mx??l.mn??0});
+ const Lm=L().filter(m=>!m.scr),n=Lm.length,a=Lm.map(m=>Object.fromEntries(S.sel.map(e=>[e,(comp(m)[e]||0)*rf(e,m)])));
+ const tgtMode=c.mode=='target',sc=e=>{const l=lim(e);return Math.max(l.aim??l.mx??l.mn??1,0.005)};
+ function build(soft){const A=[],b=[],t=[],ex=[],rows=[];
+  Lm.forEach((m,j)=>{const q=qG(m);if(q!=null){const r=new Array(n).fill(0);r[j]=1;A.push(r);b.push(q);t.push('L')}});
+  if(cap!=null){A.push(new Array(n).fill(1));b.push(cap-B);t.push('L')}
+  const base=A.length;
+  S.sel.forEach(e=>{const l=lim(e),me=meas[e];
+   if(l.mn!=null)rows.push({r:a.map(x=>x[e]-l.mn),b:B*(l.mn-me),t:'G',k:soft?[1]:null,w:1e5/Math.max(sc(e),1)});
+   if(l.mx!=null)rows.push({r:a.map(x=>x[e]-l.mx),b:B*(l.mx-me),t:'L',k:soft?[-1]:null,w:1e5/Math.max(sc(e),1)});
+   if(l.aim!=null&&(tgtMode||(l.mn==null&&l.mx==null)))rows.push({r:a.map(x=>x[e]-l.aim),b:B*(l.aim-me),t:'E',k:[1,-1],w:1e3/sc(e)})});
+  rows.forEach(r=>{A.push(r.r);b.push(r.b);t.push(r.t);r.ix=[];if(r.k)r.k.forEach(()=>{r.ix.push(ex.length);ex.push(r.w)})});
+  const nx=n+ex.length,AA=A.map(r=>{const z=new Array(nx).fill(0);r.forEach((v,j)=>z[j]=v);return z});
+  rows.forEach((r,ri)=>r.ix.forEach((j,q)=>AA[base+ri][n+j]=r.k[q]));
+  return lp([...Lm.map(m=>m.base?0.0012:0.001),...ex],AA,b,t)}
+ const after=x=>{const T=B+x.reduce((s,v)=>s+v,0),o={};S.sel.forEach(e=>o[e]=(B*meas[e]+x.reduce((s,v,j)=>s+v*a[j][e],0))/T);return{T,o}};
+ let res=build(false),ok=false;if(res.status=='ok'){const x=res.x.slice(0,n);ok=S.sel.every(e=>stat(e,after(x).o[e])[0]!='err')}
+ if(!ok){const s=build(true);if(s.status=='ok')res=s;else if(res.status!='ok')return{err:'No correction found. Check the bath weight and capacity.'}}
+ const x=res.x.slice(0,n).map(v=>v<0.005?0:v),{T,o}=after(x);return{Lm,x,B,T,o,meas,ok,cap}}
+function renderCorr(){if(!S.corr.bw){$('cmsg').innerHTML='';$('cres').innerHTML='';$('st5').className='stc';$('st5').textContent='';return}
+ const r=solveCorr();if(r.err){$('cmsg').innerHTML=`<div class="msg err">${esc(r.err)}</div>`;$('cres').innerHTML='';return}
+ const add=r.x.reduce((s,v)=>s+v,0),bad=S.sel.filter(e=>stat(e,r.o[e])[0]=='err'),wasBad=S.sel.filter(e=>stat(e,r.meas[e])[0]=='err');
+ const fwB=g=>S.corr.bu=='kg'?(g/1000).toFixed(g<1000?4:3)+' kg':(g<1?g.toFixed(3):g.toFixed(2))+' g';
+ let msg;
+ if(add<0.005&&!wasBad.length)msg=`<div class="msg ok">The melt is in spec: no additions needed.</div>`;
+ else if(!bad.length)msg=`<div class="msg ok">Add the materials below to bring ${wasBad.length?wasBad.join(', '):'the melt'} back ${S.corr.mode=='target'?'to target':'into range'}. New bath weight ${fwB(r.T)}.</div>`;
+ else msg=`<div class="msg err">The melt can't be fully corrected with these materials. ${bad.map(e=>{const l=lim(e),hi=r.o[e]>(l.mx??l.t??Infinity);return hi?`${e} can only be lowered by diluting with base metal${r.cap!=null?', and the crucible capacity limits how much can be added; pour off part of the melt first':''}.`:`${e} is still low: tick a master alloy for ${e} in step 3.`}).join(' ')} Below is the nearest result.</div>`;
+ $('cmsg').innerHTML=msg;
+ const ids=r.Lm.map((m,j)=>j).filter(j=>r.x[j]>0);
+ $('cres').innerHTML=`<div><div class="scroll"><table><thead><tr><th>Add</th><th class="num">Weight</th></tr></thead><tbody>${ids.length?ids.map(j=>`<tr><td>${esc(r.Lm[j].n)}</td><td class="num"><span class="kgv">${fwB(r.x[j])}</span></td></tr>`).join(''):'<tr><td colspan="2" class="note">Nothing to add</td></tr>'}<tr class="sum"><td>New bath weight</td><td class="num">${fwB(r.T)}</td></tr></tbody></table></div></div>
+ <div><div class="scroll"><table><thead><tr><th>Element</th><th class="num">Measured</th><th class="num">After</th><th></th></tr></thead><tbody>${S.sel.map(e=>{const[cl,lab]=stat(e,r.o[e]);return`<tr><td><b>${e}</b></td><td class="num">${f(r.meas[e])}</td><td class="num"><b>${f(r.o[e])}</b></td><td><span class="pill ${cl}">${lab}</span></td></tr>`}).join('')}</tbody></table></div></div>`;
+ const c5=$('st5');c5.className='stc '+(bad.length?'cau':'ok');c5.textContent=bad.length?'Not fully correctable':'✓ Correction ready'}
+const EXAMPLES=[
+ {t:'Al-4Cu-0.5Mg, 1000 g, from 99.9% aluminium',pur:'99.9',W:1000,tgt:{Cu:4,Mg:0.5},mats:{Cu:'AlCu50',Mg:'Magnesium ingot 99.8'}},
+ {t:'Al-7Si-0.3Mg (A356 type), 1000 g, from 99.99% aluminium',pur:'99.99',W:1000,tgt:{Si:7,Mg:0.3},mats:{Si:'AlSi50',Mg:'Magnesium ingot 99.8'}},
+ {t:'Al-10Si-2Cu, 350 g casting, from 99.7% aluminium',pur:'99.7',W:350,tgt:{Si:10,Cu:2},mats:{Si:'Silicon metal 553',Cu:'Copper cathode'}}];
+function exState(x){return{...JSON.parse(JSON.stringify(S)),pur:x.pur,purc:'',bfe:'',bsi:'',bq:'',sel:Object.keys(x.tgt),tgt:Object.fromEntries(Object.entries(x.tgt).map(([e,v])=>[e,{t:v,min:'',max:''}])),alloy:'',
+ mats:Object.values(x.mats).map(n=>({n,why:WHY[n]||''})),scrap:[],cw:x.W==1000?'std':'own',wv:x.W,unit:'g',prac:false}}
+function exNote(x,r,Lm){const bi=Lm.findIndex(m=>m.base),bg=r.g[bi],parts=[];
+ Object.entries(x.mats).forEach(([e,n])=>{const s=bg*(Lm[bi].comp[e]||0)/100;if(s>0.001){const i=Lm.findIndex(m=>m.n==n),c=LIBF[n].comp[e];parts.push(`the ${Lm[bi].n} supplies ${s.toFixed(3)} g of ${e} (${f(Lm[bi].comp[e])}% of ${bg.toFixed(2)} g), so ${s.toFixed(3)} ÷ ${+(c/100).toFixed(4)} = ${(s/(c/100)).toFixed(2)} g less ${n} is needed`)}});
+ return parts.length?'The difference is real: '+parts.join('; ')+'. The hand calculation treats the base metal as pure aluminium.':'Hand calculation and calculator agree exactly, because the base metal carries none of these elements.'}
+function renderExamples(){$('exs').innerHTML=EXAMPLES.map((x,k)=>{const keep=S;S=exState(x);let out;
+ try{const r=solve(),Lm=L();if(r.errs)throw new Error(r.errs.join(' '));const hand={};let sum=0;Object.entries(x.mats).forEach(([e,n])=>{const c=LIBF[n].comp[e];hand[n]={g:x.W*x.tgt[e]/c,f:`${x.W} × ${x.tgt[e]/100} ÷ ${+(c/100).toFixed(4)}`};sum+=hand[n].g});
+  const bn=Lm[0].n,rows=[...Object.values(x.mats),bn].map(n=>{const i=Lm.findIndex(m=>m.n==n),calc=r.g?r.g[i]:NaN,hd=n==bn?x.W-sum:hand[n].g,fm=n==bn?`${x.W} − ${(sum).toFixed(2)}`:hand[n].f;
+   return`<tr><td>${esc(n)}</td><td>${fm} = <b>${hd.toFixed(2)} g</b></td><td class="num"><b>${calc.toFixed(2)} g</b></td><td class="num">${(calc-hd>=0?'+':'')+(calc-hd).toFixed(2)}</td></tr>`}).join('');
+  const ch=chem(r.g);out=`<div class="ex"><h4>${k+1}. ${esc(x.t)}</h4><div class="scroll"><table><thead><tr><th>Material</th><th>Hand calculation</th><th class="num">Calculator</th><th class="num">Difference</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note">Calculator result: ${Object.keys(x.tgt).map(e=>`${e} ${f(ch[e])} wt% (target ${x.tgt[e]})`).join(', ')}. ${exNote(x,r,Lm)}</p>
+  <button class="mini" data-ex="${k}">Load this example</button></div>`}finally{S=keep}return out}).join('')}
+function calc(){R=solve();stockCheck();renderSrcs();renderRes();status();renderCorrIn();renderCorr()}
+let tm;function later(){clearTimeout(tm);tm=setTimeout(calc,300)}
+function all(){renderExamples();renderBase();renderPT();renderTgt();renderAlloy();renderMats();renderRec();renderCW();calc()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.pt){const e=d.pt;if(S.sel.includes(e))S.sel=S.sel.filter(x=>x!=e);else{S.sel.push(e);S.rng[e]=S.rng[e]||{min:'',max:''}}S.alloy='';$('alloy').value='';renderPT();renderRng();renderAlloy();renderMats();renderRec();save();calc()}
- else if(d.unsel){S.sel=S.sel.filter(x=>x!=d.unsel);S.alloy='';$('alloy').value='';renderPT();renderRng();renderAlloy();renderRec();save();calc()}
- else if(b.id=='add'){const n=$('lib').value;if(LIBF[n]){S.mats.push({n,q:''});renderMats();renderRec();save();calc()}}
- else if(d.del!=null){S.mats.splice(+d.del,1);renderMats();renderRec();save();calc()}
- else if(d.rc!=null){delete S.mats[+d.rc].c;renderMats();save();calc()}
+ if(d.pt){const e=d.pt;if(S.sel.includes(e))S.sel=S.sel.filter(x=>x!=e);else{S.sel.push(e);S.tgt[e]=S.tgt[e]||blank()}S.alloy='';renderPT();renderTgt();renderAlloy();renderMats();renderRec();save();calc()}
+ else if(d.unsel){S.sel=S.sel.filter(x=>x!=d.unsel);S.alloy='';renderPT();renderTgt();renderAlloy();renderMats();renderRec();save();calc()}
+ else if(b.id=='read'){const r=parseQuick($('quick').value);S.quick=$('quick').value;
+  if(r.err){$('qfeed').innerHTML=`<div class="feed err">${esc(r.err)}</div>`;return}
+  S.sel=[...Object.keys(r.out),...r.miss];S.tgt={};Object.keys(r.out).forEach(e=>S.tgt[e]={t:r.out[e],min:'',max:''});r.miss.forEach(e=>S.tgt[e]=blank());S.alloy='';NEED=r.miss;
+  const got=Object.keys(r.out).map(e=>`${e} ${r.out[e]} wt%`).join(', ');
+  $('qfeed').innerHTML=r.miss.length?`<div class="feed cau">${got?`Read ${esc(got)}. `:''}${r.miss.join(', ')} ${r.miss.length>1?'have':'has'} no amount: enter it in the highlighted row, or type it as ${r.miss.map(e=>'1'+e).join(', ')}.</div>`:`<div class="feed ok">Read ${esc(got)}, Al balance.</div>`;
+  renderPT();renderTgt();renderAlloy();renderMats();renderRec();save();calc();
+  if(r.miss.length){const i=document.querySelector(`#tgb tr[data-row="${r.miss[0]}"] input[data-k=t]`);if(i){i.focus();i.scrollIntoView({block:'center'})}}}
+ else if(b.id=='suggest')suggest();
+ else if(d.go){const t=d.go=='4'?$('res'):$('s'+d.go);t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+ else if(d.setw){S.cw='own';S.wv=kgU()?+(+d.setw/1000).toFixed(4):+d.setw;renderCW();renderMats();save();calc();$('res').scrollIntoView({block:'start'})}
+ else if(d.pick){addMat(d.pick);renderMats();renderRec();save();calc();const s=$('src-'+d.e);if(s)s.scrollIntoView({block:'center'})}
+ else if(b.id=='add'){const n=$('lib').value;if(LIBF[n]&&!S.mats.some(m=>m.n==n)){S.mats.push({n,why:WHY[n]||''});renderMats();renderRec();save();calc()}}
+ else if(b.id=='sadd'){const n=$('slib').value;if(LIBF[n]){S.scrap.push({n,q:''});renderMats();renderRec();save();calc()}}
+ else if(d.del!=null){S[d.l].splice(+d.del,1);renderMats();renderRec();save();calc()}
+ else if(d.rc!=null){delete S[d.l][+d.rc].c;renderMats();save();calc()}
  else if(b.id=='calc')calc();
+ else if(b.id=='ccalc')renderCorr();
+ else if(d.ex!=null){const x=EXAMPLES[+d.ex],keep=S.corr;S=exState(x);S.corr=keep;S.quick='Al-'+Object.entries(x.tgt).map(([e,v])=>v+e).join('-');$('quick').value=S.quick;NEED=[];all();save();$('s2').scrollIntoView({block:'start'})}
+ else if(b.id=='print'){try{window.print()}catch(e){}}
  else if(b.id=='copy'&&window._txt)navigator.clipboard.writeText(window._txt()).then(()=>$('copied').textContent='Copied',()=>$('copied').textContent='Copy was blocked')});
 document.addEventListener('input',ev=>{const el=ev.target,d=el.dataset;
- if(d.r){S.rng[d.r][d.k]=el.value;if(S.alloy){S.alloy='';$('alloy').value=''}flagRng()}
- else if(d.q!=null){S.mats[+d.q].q=el.value;const c=el.closest('tr').querySelector('[data-all]');c.disabled=num(el.value)==null;if(c.disabled){c.checked=false;S.mats[+d.q].all=false}}
- else if(d.c!=null){const m=S.mats[+d.c];m.c=m.c||{...comp(m)};m.c[d.e]=num(el.value)||0}
+ if(d.r){S.tgt[d.r][d.k]=el.value;if(el.value!==''){const tr=el.closest('tr');tr&&tr.classList.remove('need')}if(S.alloy){S.alloy='';$('alloy').value=''}flagTgt()}
+ else if(d.mq!=null){S.mats[+d.mq].q=el.value}
+ else if(d.q!=null){S.scrap[+d.q].q=el.value;const c=el.closest('tr').querySelector('[data-all]');c.disabled=num(el.value)==null;if(c.disabled){c.checked=false;S.scrap[+d.q].all=false}}
+ else if(d.c!=null){const m=S[d.l][+d.c];m.c=m.c||{...comp(m)};m.c[d.e]=num(el.value)||0}
+ else if(d.cm){S.corr.meas[d.cm]=el.value;save();clearTimeout(tm);tm=setTimeout(renderCorr,300);return}
+ else if(el.id=='cbw'||el.id=='ccap'){S.corr[el.id=='cbw'?'bw':'cap']=el.value;save();clearTimeout(tm);tm=setTimeout(renderCorr,300);return}
  else if(d.rec){S.rec[d.rec][+d.k]=num(el.value)??100}
- else if(el.id=='W'||el.id=='Y')S[el.id]=el.value;
+ else if(el.id=='purc'){S.purc=el.value;renderBase()}
+ else if(el.id=='bfe'||el.id=='bsi'){S[el.id]=el.value;renderBase()}
+ else if(el.id=='bq'){S.bq=el.value}
+ else if(el.id=='wv'){S.wv=el.value;if(S.cw!='own'){S.cw='own';renderCW()}}
+ else if(el.id=='Y')S.Y=el.value;
+ else if(el.id=='quick'){S.quick=el.value;save();return}
  else return;save();later()});
+document.addEventListener('keydown',ev=>{if(ev.target.id=='quick'&&ev.key=='Enter'){ev.preventDefault();$('read').click()}});
 document.addEventListener('change',ev=>{const el=ev.target;
- if(el.id=='alloy'&&el.value){setAlloy(el.value);renderPT();renderRng();renderAlloy();renderMats();renderRec();save();calc()}
- else if(el.dataset.all!=null){S.mats[+el.dataset.all].all=el.checked;save();calc()}});
+ if(el.id=='alloy'&&el.value){setAlloy(el.value);$('qfeed').innerHTML='';renderPT();renderTgt();renderAlloy();renderMats();renderRec();save();calc()}
+ else if(el.id=='pur'){S.pur=el.value;if(el.value=='custom'&&!S.purc)S.purc='99.95';renderBase();save();calc()}
+ else if(el.name=='cw'){S.cw=el.value;if(S.cw=='own'&&!num(S.wv)){S.wv=500;$('wv').value=500}renderMats();save();calc()}
+ else if(el.id=='cbu'){S.corr.bu=el.value;save();renderCorrIn();renderCorr()}
+ else if(el.name=='cmode'){S.corr.mode=el.value;save();renderCorr()}
+ else if(el.id=='unit'){S.unit=el.value;renderMats();save();calc()}
+ else if(el.id=='prac'){S.prac=el.checked;$('pracd').hidden=!S.prac;save();calc()}
+ else if(el.dataset.src){const n=el.dataset.src;if(el.checked)addMat(n);else S.mats=S.mats.filter(m=>m.n!=n);renderMats();renderRec();save();calc()}
+ else if(el.dataset.all!=null){S.scrap[+el.dataset.all].all=el.checked;save();calc()}});
 
+const opts=types=>Object.entries(TYPES).filter(([t])=>types.includes(t)).map(([t,tn])=>`<optgroup label="${esc(tn)}">${Object.entries(LIBF).filter(([n,m])=>m.type==t).map(([n])=>`<option>${esc(n)}</option>`).join('')}</optgroup>`).join('');
+$('lib').innerHTML=opts(['master','add']);$('slib').innerHTML=opts(['scrap','ingot','primary']);
+load();$('quick').value=S.quick||'';all();
 
-$('lib').innerHTML=Object.entries(TYPES).map(([t,tn])=>`<optgroup label="${esc(tn)}">${Object.entries(LIBF).filter(([n,m])=>m.type==t).map(([n])=>`<option>${esc(n)}</option>`).join('')}</optgroup>`).join('');
-load();$('W').value=S.W;$('Y').value=S.Y;
-renderPT();renderRng();renderAlloy();renderMats();renderRec();calc();
 }
 </script>
 </body>

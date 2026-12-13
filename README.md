@@ -1,45 +1,54 @@
 # Architect Al
 
-**Aluminium charge calculator.** Design the melt; Architect Al builds the charge.
+Aluminium charge calculator. Gives the grams of base metal and master alloys to weigh out for a 1000 g melt, or any casting weight.
 
 Crafted by [Adnan Mahmood](https://adnan-mahmood.vercel.app/), 13 December 2026.
 
+## Use
 
-A single-page tool for aluminium foundries. It works out how many kg of each available material to charge so the final melt lands inside the composition ranges you set.
+1. Base metal. Choose the aluminium purity (99.99, 99.9, 99.85, 99.7, 99.5% or other). Certificate Fe and Si can be entered; otherwise Fe is taken as 50% and Si as 40% of the impurity.
+2. Target composition. Type it (`Al-4Cu-0.5Mg-1Zn` or `AlSi7Mg0.3`), pick one of 62 standard alloys, or select elements on the periodic table (group numbers and families on top, atomic number, symbol and atomic mass on each tile, colour strip for the category). Give a target, a min–max range, or a max for impurities.
+3. Master alloys. For each element, tick the master alloys you have; the usual one is marked "Recommended". Stock in grams is optional. Scrap, returns and alloy ingot can be added.
+4. Casting weight and charge. 1000 g by default, or any weight in g or kg. The page lists the grams to weigh out, the predicted wt% of each element, and the working (under "Show working"). It prints as a one-page sheet.
 
-## How to use
+Each weight shows how much a ±0.1 g weighing error moves the most affected element, and flags the ones to weigh carefully. A charging order lists when to add each material and at what temperature.
+5. Melt correction (optional). Enter the bath weight and the spectrometer reading; the page gives the master alloy to add, or the base metal to dilute with, to bring the melt back into range or to target. An optional crucible capacity limits dilution.
 
-1. **Final melt.** Pick the elements to control on the periodic table and set a min/max for each, or start from one of about 60 standard alloys (AA, BS 1490 LM, EN 1706, JIS, 5xxx, 6xxx, 7xxx, Al-Li, anode alloys). Enter the melt weight you want.
-2. **Materials you have.** Add materials by their industry names (P1020, A356.0, ADC12, UBC, Tense, AlSi50, AlTi5B1, AlSr10, Si 553, Mg ingot…) and the kg available. Leave the quantity blank for "as much as needed", or tick "use all" to force a whole lot in. Each material uses a typical nominal analysis; open "Analysis" to enter a certificate or spectro value.
-3. **What to charge.** The calculator returns the kg of each material and the predicted final composition, with aluminium as balance. If the target cannot be made from the listed materials, it says why and what to add or dilute with.
+If stock is short, the page says so and offers the largest casting possible at the exact composition, the extra material needed, or another master alloy.
 
-Melt loss (metal yield) and element recovery are under "Advanced" in step 2.
+## Assumptions
 
-## How it calculates
+- Every gram charged ends up in the casting: no dross loss, 100% recovery. Practical correction adds metal yield and element recovery.
+- Materials use typical commercial analyses, including the Fe and Si in the base metal. Certificate values can replace them.
+- Pick-up from the crucible or tools and dissolved hydrogen are not included.
 
-Final % of each element = Σ (kg × element % × recovery) ÷ melt weight after dross. The material shares are solved as a linear program (two-phase simplex, written in plain JavaScript): every element must stay within its range, each material within its available quantity, and the mix is chosen closest to the middle of each range, using scrap and returns first and master alloys and additions only where needed.
+## Method
 
-## Caution
+wt%(E) = Σ mᵢ × cᵢ,E × r_E ÷ W, with Σ mᵢ = W ÷ Y
 
-Alloy limits and material analyses are typical published values. Check limits against the standard or drawing your customer uses, and confirm the first heats with a spectrometer.
+where mᵢ is the mass of material i, cᵢ,E the wt% of element E in it, r_E the recovery of E, W the casting weight and Y the metal yield (both r and Y are 1 in the ideal case). With one master alloy per element this reduces to m = W × target ÷ content; for 4% Cu from AlCu50 in 1000 g, 1000 × 0.04 ÷ 0.50 = 80 g. Because master alloys and the base metal also carry Fe and Si, all elements are solved together as a linear program (two-phase simplex in plain JavaScript). The largest casting that stock allows is found by bisection on W.
 
-## Tech
+Alloy limits follow AA, BS 1490, EN 1706 and JIS designations, entered from the published standards. Check them, and the material analyses, against your certificates and customer specification.
 
-- One static file: `index.html` (HTML, CSS and JavaScript, no build step, no dependencies).
-- Fonts load from Google Fonts; everything else is self-contained.
-- Inputs are saved in the browser's localStorage.
+## Worked examples
 
-## Run locally
+The page includes three checked cases. Example 1, Al-4Cu-0.5Mg in 1000 g from 99.9% aluminium: 80.00 g AlCu50, 5.01 g Mg ingot, 914.99 g aluminium, matching the hand calculation exactly. Examples 2 and 3 (Al-7Si-0.3Mg from 99.99% Al, Al-10Si-2Cu in 350 g from 99.7% Al) differ from the hand calculation by 0.07 g and 0.38 g because the base metal already carries some Si; the page shows that arithmetic.
 
-Open `index.html` in a browser, or serve the folder:
+## Data sources
 
-```bash
-npx serve .
-```
+- The Aluminum Association, Designations and Chemical Composition Limits for Aluminum Alloys in the Form of Castings and Ingot ("Pink Sheets", rev. August 2025), and the "Teal Sheets" for wrought alloys, with EN 573-3.
+- EN 1706 (castings); BS 1490:1988 (LM alloys, replaced by EN 1706); JIS H 5302:2006 (die castings) and JIS H 5202 (castings).
+- EN 575:1995, Master alloys produced by melting, and supplier datasheets.
+- ASTM B92 (magnesium ingot), ASTM B115 (copper cathode), ASTM B6 and EN 1179 (zinc); silicon metal trade grades 553, 441, 3303.
+- IUPAC standard atomic weights; general foundry practice (e.g. ASM Handbook Vol. 15, Casting) for charging temperatures.
 
-## Deploy on Vercel
+Material analyses are typical mid-range values within these specifications, not certificate data.
 
-1. Push this folder to a GitHub repository.
-2. In Vercel, choose **Add New → Project**, import the repository.
-3. Framework preset: **Other**. Leave the build command and output directory empty.
-4. Deploy. Every push to the main branch redeploys automatically.
+## Files
+
+- `index.html` is the whole app (HTML, CSS and JavaScript, no build step). Inputs are saved in the browser's localStorage.
+- `favicon.svg`, `vercel.json`, `.gitignore`.
+
+## Run and deploy
+
+Open `index.html` in a browser, or run `npx serve .`. On Vercel, import the GitHub repository with framework preset "Other" and no build command; each push to `main` redeploys.
