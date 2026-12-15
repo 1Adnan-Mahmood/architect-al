@@ -1,6 +1,6 @@
 # Non-Ferrous Architect
 
-Charge calculator for non-ferrous alloys: aluminium, copper, zinc, magnesium, nickel, tin and lead. Gives the grams of base metal and master alloys to weigh out for a 1000 g melt, or any casting weight.
+Charge calculator for melting and casting. Set your target alloy and get the exact grams of base metal and master alloys to charge, for any non-ferrous casting: aluminium, copper, zinc, magnesium, nickel, tin and lead alloys.
 
 Crafted by [Adnan Mahmood](https://adnan-mahmood.vercel.app/), 13 December 2026.
 
