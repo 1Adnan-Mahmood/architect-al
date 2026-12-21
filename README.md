@@ -2,7 +2,7 @@
 
 Charge calculator for melting and casting. Set your target alloy and get the exact grams of base metal and master alloys to charge, for any non-ferrous casting: aluminium, copper, zinc, magnesium, nickel, tin and lead alloys.
 
-Crafted by [Adnan Mahmood](https://adnan-mahmood.vercel.app/), 13 December 2026.
+Crafted by [Adnan Mahmood](https://adnan-mahmood-eta.vercel.app/), 13 December 2026.
 
 ## Use
 
